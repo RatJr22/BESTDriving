@@ -2229,7 +2229,7 @@ function update(dt) {
   $('timer').textContent = String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0'); $('timer').className = 'n' + (T < 30 ? ' low' : '');
   const sc = score().total;
   if (state === 'play' && sc > CROWD.last) cheer(Math.min(1, 0.35 + (sc - CROWD.last) / 40)); CROWD.last = sc;   // your points bring the crowd to its feet
-  if (playing && elapsed > 5) { pace = Math.max(0, sc) / (elapsed * 3); diff = lerp(diff, clamp(pace * 2, 0, 2), 1 - Math.exp(-dt / 3)); } if ($('score').textContent !== String(sc)) $('score').textContent = sc;
+  if (playing && elapsed > 5) { pace = Math.max(0, sc) / (elapsed * 5); diff = lerp(diff, clamp(pace * 2, 0, 2), 1 - Math.exp(-dt / 3)); } if ($('score').textContent !== String(sc)) $('score').textContent = sc;
   if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').className = ''; }
   // camera
   const f = fwd(R.h); let want, look;
