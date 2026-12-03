@@ -241,6 +241,7 @@ body.nomini #tools,body.nomini #padPause{top:10px}
       <label class="srow"><span>Graphics<small>Low runs smoother on slower devices</small></span><select id="sGfx"><option value="high">High</option><option value="low">Low</option></select></label>
       <label class="srow"><span>UI style<small>Solid tiles, or see-through frosted glass</small></span><select id="sUi"><option value="solid">Solid</option><option value="glass">Glass</option></select></label>
       <label class="srow"><span>Background<small>What surrounds the field</small></span><select id="sBg"><option value="arena">Coliseum arena</option><option value="outdoor">Outdoor field</option><option value="studio">Studio</option><option value="night">Night sky</option></select></label>
+      <label class="srow"><span>Team strategies<small>Each rival colour plays its own way: Green scores autonomous meals, Red fills its shelf and buffet, Blue tends its garden, Yellow rushes sandwiches. Off: every rival just cooks meals.</small></span><input type="checkbox" id="sRoles"></label>
       <label class="srow"><span>Minimap<small>Field map in the top right</small></span><input type="checkbox" id="sMini"></label>
       <label class="srow"><span>Control strip<small>Button reminders along the bottom</small></span><input type="checkbox" id="sStrip"></label>
       <div class="srow"><span>Best score<small id="sBest">None saved yet</small></span><button id="sReset">Reset</button></div>
@@ -297,6 +298,7 @@ body.nomini #tools,body.nomini #padPause{top:10px}
       <li>Put finished meals on your warming shelf or balance buffet for bonus points, or leave things in your start area for your spotter.</li>
       <li>From behind your tape at the dining entrance, run autonomous with a finished meal to place it on a table for +50.</li>
       <li>Don't drive into the dining room yourself (20-second penalty), and don't shove other robots for too long (−15 foul).</li>
+      <li>Each rival colour has its own plan: Green only scores autonomous meals on dining tables, Red fills its warming shelf and balance buffet, Blue tends its garden (valve, drone, harvests and drinks) and Yellow rushes full sandwiches. You can switch this off under Team strategies in Settings.</li>
     </ul>
     <button class="go pBack">Back</button>
    </div>
@@ -1081,6 +1083,12 @@ const BOTS = {
   green:  Object.assign(makeBot(QD.green.c, MODEL_OF[NM('green')]),  { q: 'green', x: -124, z: 124, h: 0, path: [], wait: 4, carry: false, tasks: [] })
 };
 for (const b of Object.values(BOTS)) b.k = kinDriver(b, [[9, 3, 8, 0, 5.5, 0]]);
+/* ---- Every colour plays its own strategy; like the robot models, it follows the colour into whichever corner it lands ---- */
+const ROLE_OF = { Green: 'auto', Red: 'display', Blue: 'garden', Yellow: 'rush' };
+function applyRoles(on) {   // Settings → Team strategies; off: every rival simply cooks meals at home
+  for (const b of Object.values(BOTS)) { b.role = on ? ROLE_OF[NM(b.q)] : 'classic'; b.tasks = b.role === 'garden' ? [{ t: 6, k: 'valve' }, { t: 26, k: 'drone' }] : []; }
+}
+applyRoles(true);
 
 /* ---------------- State ---------------- */
 const robot = { plate: null, cup: null };
@@ -1500,35 +1508,64 @@ function stepBot(b, dt, elapsed) {
     b.onArrive = () => { if (task.k === 'valve') openValve(b.q); else S[b.q].anim.push({ k: 'dronePull', t: 0 }); b.wait = 1.5; };
     return;
   }
-  if (b.q === 'yellow') {
-    const trip = YELLOW_TRIPS.find(t => elapsed >= t && !b['trip' + t]);
-    if (trip && !b.carry) { b['trip' + trip] = 1; b.hold.visible = true; b.path = [{ x: 100, z: 70 }, { x: 87.5, z: 26 }]; b.onArrive = () => { yellowPlace(); b.hold.visible = false; b.wait = 1; b.path = [{ x: 100, z: 70 }, { x: 124, z: 124 }]; }; return; }
-  }
   if (!b.carry) {
-    let qset = b.q;
-    if (north && Math.random() < 0.35) qset = 'blue';
-    if (!north) qset = Math.random() < .5 ? 'yellow' : 'green';
-    let s = AI_STN[Math.random() * 4 | 0], p = mp(qset, s.x, s.z - 18);
-    if (dist(R, p) < 45) { qset = b.q; s = AI_STN.find(x => dist(R, mp(qset, x.x, x.z - 12)) >= 45) || s; p = mp(qset, s.x, s.z - 18); }  // don't crowd the station you're using
+    const qset = b.q;   // every team harvests its own garden
+    let pool = AI_STN;
+    if (b.role === 'garden') { const left = AI_STN.filter(x => x.k === 'fruit' ? vineFruit(qset).length : countIn(qset, x.k)); if (left.length) pool = left; }   // gardener goes after what is left, to empty stations
+    let s = pool[Math.random() * pool.length | 0], p = mp(qset, s.x, s.z - 18);
+    if (dist(R, p) < 45) { s = AI_STN.find(x => dist(R, mp(qset, x.x, x.z - 12)) >= 45) || s; p = mp(qset, s.x, s.z - 18); }  // don't crowd the station you're using
     b.path = [{ x: p.x, z: north ? -80 : 80 }, p];
-    b.onArrive = () => { aiTake(qset, s.k); b.carry = true; b.hold.visible = true; b.wait = 1.4; };
+    b.onArrive = () => { for (let i = 0; i < (b.role === 'garden' ? 3 : 1); i++) aiTake(qset, s.k); b.carry = true; b.hold.visible = true; b.wait = b.role === 'rush' ? 0.6 : 1.4; };
   } else {
     const home = mp(b.q, 124, -124);
     b.path = [{ x: home.x * 0.75, z: north ? -80 : 80 }, home];
-    b.onArrive = () => { b.carry = false; b.hold.visible = false; b.wait = 3 + Math.random() * 4; aiDeliver(b.q); };
+    b.onArrive = () => { b.carry = false; b.hold.visible = false; b.wait = b.role === 'rush' ? 1 + Math.random() * 2 : 3 + Math.random() * 4; aiDeliver(b); };
   }
 }
 /* ---- Adaptive rivals: difficulty follows your pace = score / time (points per second) ---- */
 let diff = 0, pace = 0;   // diff 0 (easy) … 2 (max)
 const DIFF_NAMES = ['Easy', 'Normal', 'Hard', 'Max'];
 const AI_KITCHEN = { red: 0, yellow: 0, green: 0 }, AI_MEALS = { red: 0, yellow: 0, green: 0 };
-function aiDeliver(q) {   // every few ingredients brought home become a meal; tougher rivals build faster and bigger
-  const need = diff < 0.5 ? 3 : 2;
-  if (++AI_KITCHEN[q] < need) return; AI_KITCHEN[q] = 0;
-  const st = diff < 0.5 ? ['veg', 'dairy'] : diff < 1.2 ? ['grain', 'veg', 'fruit', 'dairy'] : ['grain', 'veg', 'fruit', 'dairy', 'protein', 'grain'];
+const BUF_OF = { blue: ['blue', 'buffetB'], yellow: ['blue', 'buffetY'], red: ['red', 'buffetR'], green: ['red', 'buffetG'] };   // which balance buffet, and which side of it, each corner uses
+function homePlate(q, st) {
   const n = AI_MEALS[q]++, p0 = mp(q, 100 - (n % 5) * 12, -96 - Math.floor(n / 5) * 12);
-  const p = makePlate(q, p0.x, p0.z); st.forEach(t => addIng(p, t)); plateBody(p, true);
-  if (dist(R, p0) < 90) toast(`${NM(q)} finished a ${classify(st)}`);
+  const p = makePlate(q, p0.x, p0.z); st.forEach(t => addIng(p, t)); plateBody(p, true); return p;
+}
+function aiTrip(b, pt, act) {   // carry the finished meal somewhere, place it, then head home
+  b.hold.visible = true; b.path = [{ x: pt.x, z: pt.z }];
+  b.onArrive = () => { act(); b.hold.visible = false; b.wait = 1; const h = mp(b.q, 124, -124); b.path = [h]; };
+}
+function aiTable(q, st) {   // Green: an autonomous run onto the nearest free dining table
+  const free = TABLES.filter(t => !t.occ); if (!free.length) { homePlate(q, st); return; }
+  const e = mp(q, 54, -18); free.sort((a, b) => Math.hypot(a.x - e.x, a.z - e.z) - Math.hypot(b.x - e.x, b.z - e.z));
+  const tb = free[0]; tb.occ = q;
+  const p = makePlate(q, tb.x, tb.z, 3.75); st.forEach(t => addIng(p, t)); p.auto = tb.id; plateBody(p, true);
+  toast(`${NM(q)} scored a dining table autonomously (table ${tb.id})`);
+}
+function aiShelf(q, st, n) { const w = mp(q, 138.5, -6 - n * 10.5); const p = makePlate(q, w.x, w.z, 5.7); st.forEach(t => addIng(p, t)); plateBody(p, false); }
+function aiBuffet(q, st, n) {
+  const B = BUFFET[BUF_OF[q][0]]; B.plat.updateMatrixWorld(true);
+  const w = B.plat.localToWorld(new THREE.Vector3(-10.5 + n * 10.5, 1.2, q === 'blue' || q === 'red' ? -5.5 : 5.5));
+  const p = makePlate(q, w.x, w.z, w.y); st.forEach(t => addIng(p, t)); plateBody(p, false);
+  if (BUF_OF[q][0] === 'blue' && dist(R, { x: 87, z: -10 }) < 80) toast(`${NM(q)} added a meal to its side of the buffet. Check the balance!`);
+}
+function aiDeliver(b) {   // every few ingredients brought home become a meal; each colour then scores it its own way, and tougher rivals build faster and bigger
+  const q = b.q, r = b.role;
+  const need = r === 'rush' ? (diff < 0.8 ? 3 : 2) : r === 'auto' ? (diff < 0.5 ? 4 : 3) : r === 'display' ? 2 : (diff < 0.5 ? 3 : 2);
+  if (++AI_KITCHEN[q] < need) return; AI_KITCHEN[q] = 0;
+  const SAL = ['veg', 'dairy'], PIZ = ['grain', 'veg', 'fruit', 'dairy'], SAN = ['grain', 'veg', 'fruit', 'dairy', 'protein', 'grain'];
+  const st = r === 'rush' ? SAN : r === 'auto' ? (diff < 1 ? PIZ : SAN) : r === 'display' || r === 'garden' ? (diff < 1.2 ? PIZ : SAN) : diff < 0.5 ? SAL : diff < 1.2 ? PIZ : SAN;
+  if (r === 'auto') { aiTrip(b, mp(q, 96, -30), () => aiTable(q, st)); return; }
+  if (r === 'display') {
+    b.mealN = (b.mealN || 0) + 1;
+    const onShelf = PLATES.filter(p => p.q === q && zoneOf(p) === 'shelf').length, onBuf = PLATES.filter(p => p.q === q && zoneOf(p) === BUF_OF[q][1]).length;
+    const mine = BUF_OF[q][1].slice(-1), other = { B: 'Y', Y: 'B', R: 'G', G: 'R' }[mine], m = plateMass({ stack: st, cup: null });
+    if (onBuf < 3 && Math.abs(buffetMass(mine) + m - buffetMass(other)) <= 70) { aiTrip(b, mp(q, 87.5, -26), () => aiBuffet(q, st, onBuf)); return; }   // only if the buffet stays balanced
+    if (onShelf < 4) { aiTrip(b, mp(q, 118, -24), () => aiShelf(q, st, onShelf)); return; }
+  }
+  const p = homePlate(q, st);
+  if (r === 'garden' && S[q].valveOpen) { const c = CUPS.find(c => c.q === q && c.loc === 'phys' && !c.balls && !PLATES.some(x => x.cup === c)); if (c) { setBalls(c, 2); p.cup = c; c.plate = p; } }
+  if (dist(R, p.g.position) < 90) toast(`${NM(q)} finished a ${classify(st)}${p.cup ? ' with a drink' : ''}`);
 }
 /* ---- Pushing opponents: allowed, but too much shoving is a foul ---- */
 let pushAmt = 0, fouls = 0, pushWarned = false;
@@ -1589,9 +1626,8 @@ function zoneOf(p) {
   if (p.loc === 'qca') return 'qca';
   const v = p.g.getWorldPosition(_w);
   if (Math.abs(v.x) > 144 || Math.abs(v.z) > 144) return 'out';
-  if (v.y > 4 && v.x > 132.5 && v.x < 143.5 && v.z > -47.5 && v.z < 0.5) return 'shelf';
-  const l = BUFFET.blue.plat.worldToLocal(v.clone());
-  if (Math.abs(l.x) < 16.5 && Math.abs(l.z) < 11.5 && l.y > -1.5 && l.y < 3) return l.z < 0 ? 'buffetB' : 'buffetY';
+  if (v.y > 4 && Math.abs(v.x) > 132.5 && Math.abs(v.x) < 143.5 && Math.abs(v.z) < 47.5) return 'shelf';   // any of the four warming shelves
+  for (const [k, a, c] of [['blue', 'buffetB', 'buffetY'], ['red', 'buffetR', 'buffetG']]) { const l = BUFFET[k].plat.worldToLocal(v.clone()); if (Math.abs(l.x) < 16.5 && Math.abs(l.z) < 11.5 && l.y > -1.5 && l.y < 3) return l.z < 0 ? a : c; }
   for (const t of TABLES) if (Math.abs(v.x - t.x) < 7 && Math.abs(v.z - t.z) < 7 && v.y > 3) return 'table';
   return 'field';
 }
@@ -1602,7 +1638,7 @@ function score(q = 'blue') {
   const rows = []; let total = 0;
   const add = (label, n, each) => { if (n > 0) { rows.push([label, n, n * each]); total += n * each; } };
   const meals = { salad: 0, pizza: 0, sandwich: 0 }; let drinksOn = 0, shelf = 0, buffet = 0, table = 0;
-  const B = BUFFET.blue, myBuf = q === 'blue' ? 'buffetB' : q === 'yellow' ? 'buffetY' : null;
+  const B = BUFFET[BUF_OF[q][0]], myBuf = BUF_OF[q][1];
   for (const p of PLATES) {
     if (p.q !== q || p.loc === 'qca') continue;
     const z = zoneOf(p); if (z === 'out') continue;
@@ -1825,6 +1861,7 @@ if (best) $('bestLine').textContent = 'Your best on this device: ' + best + ' po
 function startMatch() {
   if (state !== 'menu') return;
   try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+  applyRoles(SET.roles !== false);
   $('start').style.display = 'none'; state = 'count'; countT = 3.99;
   $('banner').style.display = 'block'; $('bannerS').textContent = 'Robot in the start area · driver hands on the controller';
 }
@@ -1894,7 +1931,7 @@ $('tutMenu').onclick = () => location.reload();
 $('tutPlay').onclick = () => { try { sessionStorage.setItem('b2b-auto', '1'); } catch (e) {} location.reload(); };
 
 /* ---------------- Settings: the cog on the start screen, saved on this device ---------------- */
-const SET = Object.assign({ vol: 100, crowd: true, rumble: true, cam: 1, gfx: 'high', mini: true, strip: true, ui: 'solid', bg: 'arena' }, (() => { try { return JSON.parse(localStorage.getItem('b2b-settings')) || {}; } catch (e) { return {}; } })());
+const SET = Object.assign({ vol: 100, crowd: true, rumble: true, cam: 1, gfx: 'high', mini: true, strip: true, ui: 'solid', bg: 'arena', roles: true }, (() => { try { return JSON.parse(localStorage.getItem('b2b-settings')) || {}; } catch (e) { return {}; } })());
 function applySettings() {
   try { localStorage.setItem('b2b-settings', JSON.stringify(SET)); } catch (e) {}
   renderer.setPixelRatio(SET.gfx === 'low' ? 1 : Math.min(devicePixelRatio, MOBILE ? 1.5 : 2)); renderer.setSize(innerWidth, innerHeight);
@@ -1907,7 +1944,7 @@ function applySettings() {
 }
 function setOpen() { return $('settings').style.display === 'flex'; }
 function openSettings() {
-  $('sVol').value = SET.vol; $('sCrowd').checked = SET.crowd; $('sRumble').checked = SET.rumble; $('sCam').value = SET.cam; $('sGfx').value = SET.gfx; $('sMini').checked = SET.mini; $('sStrip').checked = SET.strip; $('sUi').value = SET.ui; $('sBg').value = SET.bg;
+  $('sVol').value = SET.vol; $('sCrowd').checked = SET.crowd; $('sRumble').checked = SET.rumble; $('sCam').value = SET.cam; $('sGfx').value = SET.gfx; $('sMini').checked = SET.mini; $('sStrip').checked = SET.strip; $('sUi').value = SET.ui; $('sBg').value = SET.bg; $('sRoles').checked = SET.roles !== false;
   $('sBest').textContent = best ? best + ' points' : 'None saved yet'; $('sReset').disabled = !best; $('sReset').textContent = 'Reset';
   $('settings').style.display = 'flex'; $('setClose').focus();
   for (const k in edge) edge[k] = false;   // the key that opened the menu must not also start the match
@@ -1923,6 +1960,7 @@ $('sGfx').onchange = e => { SET.gfx = e.target.value; applySettings(); };
 $('sMini').onchange = e => { SET.mini = e.target.checked; applySettings(); };
 $('sStrip').onchange = e => { SET.strip = e.target.checked; applySettings(); };
 $('sUi').onchange = e => { SET.ui = e.target.value; applySettings(); };
+$('sRoles').onchange = e => { SET.roles = e.target.checked; applySettings(); if (state !== 'menu') applyRoles(SET.roles); };   // from the pause menu it takes effect straight away
 $('sBg').onchange = e => { SET.bg = e.target.value; applySettings(); };
 $('sReset').onclick = () => { try { localStorage.removeItem('b2b-best'); } catch (e) {} best = 0; $('bestLine').textContent = ''; $('sBest').textContent = 'None saved yet'; $('sReset').disabled = true; $('sReset').textContent = 'Cleared'; };
 applySettings();
@@ -2091,7 +2129,7 @@ function update(dt) {
     if (countT <= 0) { state = 'play'; $('banner').style.display = 'none'; }
   }
   let playing = state === 'play';
-  if (playing && !TUT) { T -= dt; elapsed += dt; if (T <= 0) { T = 0; endMatch(); playing = false; } else { aiTables(elapsed); spotter(dt); } }
+  if (playing && !TUT) { T -= dt; elapsed += dt; if (T <= 0) { T = 0; endMatch(); playing = false; } else { spotter(dt); } }
   // tank drive
   R.wl = R.wr = 0;
   if (playing && !auto && penT <= 0) {
@@ -2164,7 +2202,7 @@ function update(dt) {
   // plates flying to a placement spot, then handed to physics
   for (let i = FLY.length - 1; i >= 0; i--) { const p = FLY[i], f = p.fly; f.t = Math.min(1, f.t + dt / 0.45); const e = f.t * (2 - f.t); p.g.position.lerpVectors(f.from, f.to, e); p.g.quaternion.slerpQuaternions(f.q0, new THREE.Quaternion(), e); if (f.t >= 1) { p.fly = null; FLY.splice(i, 1); scene.attach(p.g); plateBody(p, false); } }
   // balance buffet: tilt follows the masses resting on each side (masses from the field drawings)
-  { const B = BUFFET.blue; const diff = buffetMass('B') - buffetMass('Y'); B.balanced = Math.abs(diff) <= 70;
+  for (const [bk, sa, sb] of [['blue', 'B', 'Y'], ['red', 'R', 'G']]) { const B = BUFFET[bk]; const diff = buffetMass(sa) - buffetMass(sb); B.balanced = Math.abs(diff) <= 70;
     const target = B.balanced ? -diff / 70 * 0.02 : -Math.sign(diff) * clamp((Math.abs(diff) - 70) / 200, 0.35, 1) * 0.2;
     B.tilt = lerp(B.tilt, target, 1 - Math.exp(-dt * 3)); B.plat.rotation.x = B.tilt;
     if (Math.abs(target - B.tilt) > 0.002) for (const p of PLATES) if (p.body && zoneOf(p).startsWith('buffet')) p.body.wakeUp(); }
