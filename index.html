@@ -49,6 +49,13 @@ button:focus-visible{outline:2px solid #fff;outline-offset:1px}
 /* CultivATE "C" badge in the top-left corner */
 #logoC{position:fixed;top:10px;left:10px;width:76px;height:76px;border-radius:50%;background:#fff;z-index:1;pointer-events:none;box-shadow:0 2px 10px rgba(0,0,0,.45)}
 body.touch #logoC{width:56px;height:56px}
+/* Holding panel: only while a plate is in the claw, tucked under the C badge */
+#carry{top:96px;left:10px;width:210px;padding:9px 12px;border-left-width:6px;display:none}
+#carry.on{display:block}
+#carry h2{margin:0 0 4px;font:800 14px/1.1 "Barlow Condensed",system-ui;letter-spacing:.04em;color:var(--mut)}
+#carry .row{font-size:13px;color:var(--mut);margin-top:4px}
+#carry .row b{color:var(--ink)}
+body.touch #carry{top:74px;width:160px;padding:7px 9px;font-size:12px}
 #mini{top:10px;right:10px;width:170px;height:170px;padding:0;overflow:hidden}
 #mini canvas{width:100%;height:100%;display:block}
 #tools{top:184px;right:10px;display:flex;gap:0;width:170px;background:none;border:0}
@@ -183,6 +190,7 @@ body.nomini #tools,body.nomini #padPause{top:10px}
   <div id="rivals"></div>
 </div>
 
+<div id="carry" class="panel"></div>
 <div id="mini" class="panel"><canvas id="mm" width="352" height="352"></canvas></div>
 <div id="tools" class="panel">
   <button id="camBtn">Driver</button>
@@ -1114,7 +1122,15 @@ const inRSA = (x, z) => x > 106 && x < 142 && z > -142 && z < -106;
 const robotInRSA = () => R.x > 94 && R.z < -94;
 const inAutoZone = () => R.x > 80 && R.x < 114 && R.z > -48 && R.z < -14;
 
-function renderCarry() {}   // the Holding panel was removed; kept as a no-op so callers stay simple
+function renderCarry() {   // top-left panel: appears only while you hold a plate, and shows just what you are holding
+  const p = robot.plate, el = $('carry'); el.classList.toggle('on', !!p); if (!p) return;
+  const type = classify(p.stack), c = robot.cup && robot.cup !== p.cup ? robot.cup : null;
+  el.style.borderLeftColor = QD.blue.css;
+  el.innerHTML = '<h2>Holding</h2><div class="stack"><div class="plate"></div>' + p.stack.map(t => `<span class="chip" style="background:${ING[t].css}">${ING[t].name}</span>`).join('') + '</div>'
+    + `<div class="meal">${type ? cap(type) + ' \u00b7 ' + FIELD_PTS[type] + ' pts' : p.stack.length ? 'Not a meal yet' : 'Empty plate'}${p.cup ? ' + drink' : ''}</div>`
+    + (p.cup ? `<div class="row">Drink: <b>${p.cup.balls} water ball${p.cup.balls === 1 ? '' : 's'}</b></div>` : '')
+    + (c ? `<div class="row">Cup: <b>${c.balls ? c.balls + ' water ball' + (c.balls === 1 ? '' : 's') : 'empty'}</b></div>` : '');
+}
 
 /* ---------------- Stations (counts come from the physics pieces) ---------------- */
 function stationPieces(q, k) {
