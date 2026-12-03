@@ -98,6 +98,8 @@ tfoot td{font:800 22px "Barlow Condensed",system-ui,sans-serif;border:0}
 .pmenu .go{text-align:center}
 .pmenu #pRestart.arm{border-color:#f87171;color:#fca5a5}
 .tips{margin:0 0 16px;padding-left:20px;color:#cbd5e1;font-size:13.5px;line-height:1.7}
+.mbtns{display:flex;gap:8px;margin:16px 0 18px}
+.mbtns .tutb{margin-left:0;flex:1 1 0}
 .tutb{margin-left:8px;min-height:48px;font-size:15px;font-weight:700;padding:10px 18px}
 #tut{left:10px;bottom:56px;width:280px;padding:10px 12px;border-left:6px solid #fde047;display:none;z-index:3}
 #tut h3{margin:2px 0 4px;font:800 21px/1.1 "Barlow Condensed",system-ui;color:#fff}
@@ -220,17 +222,10 @@ body.nomini #tools,body.nomini #padPause{top:10px}
     <button class="cog" id="setBtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
     <div class="kicker">BEST Robotics 2026 · Byte to Bite</div>
     <h1>CHEF D.A.V.E.</h1>
-    <div class="sub">Match simulator for Team #2308 CultivATE (Lovington RoboCats). Play with a controller (Xbox, PlayStation, Logitech, Switch Pro), keyboard and mouse, or touch. The game switches to whatever you touch last. This match your team is <b class="myC">blue</b>.</div>
-    <div class="grid">
-      <div id="drvCard"></div>
-      <div><b>Arm and claw</b><i class="gp" data-g="RB">RB</i>arm up · <i class="gp" data-g="RT">RT</i>arm down<br><i class="gp" data-g="LB">LB</i>claw open · <i class="gp" data-g="LT">LT</i>claw close<br>Lower the claw around a plate stem and close it to grab. Open it to drop the plate, and physics does the rest. To pick anything up, the claw has to be touching it; the item then glides into the claw in about a second.<span id="armExtra"></span></div>
-      <div><b>Buttons</b><i class="gb" data-g="A">A</i>use a station / pick up (hold to crank the drone)<br><i class="gb" data-g="X">X</i>cup onto plate · <i class="gb" data-g="B">B</i>set down<br><i class="gb" data-g="Y">Y</i>autonomous · <i class="gp" data-g="BACK">BACK</i>camera · <i class="gp" data-g="START">START</i>pause</div>
-      <div><b>Score</b>Stack ingredients on a <span class="myc">blue</span> plate's stem. Salad 10, pizza 30, sandwich 50. Warming shelf +5, balanced buffet +15, autonomous dining table +50. Plus drinks, drone, valve and harvest bonuses.</div>
-    </div>
+    <div class="mbtns"><button class="tutb" id="howBtn">How to play</button><button class="tutb" id="rulesBtn">Rules</button></div>
     <button class="go" id="startBtn">Press START to begin</button><button class="tutb" id="tutBtn">Quick tutorial · about 2 min</button>
     <p id="padState"></p>
     <p class="note" id="bestLine"></p>
-    <p class="note">Field and robot are modelled from the 2026 Field Drawings (Oct 11) and your team's CAD (Nov 6). Every game piece is a physics body; some station spacing is approximate. <span id="others">Red, Yellow and Green</span> are computer-driven. You may push them, but shove too long and it's a foul. Your team colour is drawn at random every match.</p>
   </div>
 </div>
 
@@ -288,7 +283,7 @@ body.nomini #tools,body.nomini #padPause{top:10px}
     <p class="note" id="pHint"></p>
    </div>
    <div id="pHowV" style="display:none">
-    <div class="kicker">Paused · how to play</div>
+    <div class="kicker">Chef D.A.V.E. · how to play</div>
     <h1 style="font-size:44px">How to play</h1>
     <div class="grid">
       <div id="drvHow"></div>
@@ -306,7 +301,7 @@ body.nomini #tools,body.nomini #padPause{top:10px}
     <button class="go pBack">Back</button>
    </div>
    <div id="pRulesV" style="display:none">
-    <div class="kicker">Paused · quick rules used in this simulator</div>
+    <div class="kicker">Quick rules used in this simulator</div>
     <h1 style="font-size:44px">How scoring works</h1>
     <table><tbody>
       <tr><td>Meal on robot / in field: salad · pizza · sandwich</td><td class="r">10 · 30 · 50</td></tr>
@@ -1024,6 +1019,25 @@ function makeBot(c, kind) {
     bx(-8.5, 5.1, 14.6, 15.4, -6.4, 6.4, c, g);
     hold = sph(1.75, 0xd62f2a, -2, 10.8, 0, g);
     anim = (t, carry, moving) => { roller.rotation.y += moving ? 0.35 : 0.04; };
+  } else if (kind === 'scissor') {  // Blue: low mecanum base with a scissor-lift serving tray and a beacon
+    bx(-9, 9, 2.4, 5.4, -7.2, 7.2, C.ply, g); bx(-9.3, 9.3, 5.4, 6.2, -7.5, 7.5, c, g);
+    for (const sx of [-6.2, 6.2]) for (const s of [-1, 1]) {   // mecanum wheels: a hub with angled rollers
+      const w = cyl(2.5, 2.5, 2.2, C.black, sx, 2.5, s * 8.7, g, 14); w.rotation.x = Math.PI / 2;
+      for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4, r = cyl(0.42, 0.42, 2.5, 0xa3a8ae, sx + Math.cos(a) * 2.55, 2.5 + Math.sin(a) * 2.55, s * 8.7, g, 6); r.rotation.set(Math.PI / 2, 0, 0); r.rotateY(s * 0.78); }
+    }
+    bx(-8, -3, 6.2, 8.8, -4.6, 4.6, dark, g); bx(-7.6, -3.4, 8.8, 8.9, -4.2, 4.2, 0x1e3a5f, g);   // electronics box + screen
+    const lift = new THREE.Group(); lift.position.set(2.6, 6.2, 0); g.add(lift);
+    const arms = [];
+    for (const z of [-4.4, 4.4]) for (const s of [-1, 1]) { const a = bx(-6.2, 6.2, -0.32, 0.32, -0.28, 0.28, alu, lift); a.position.z = z + s * 0.32; arms.push([a, s]); }
+    const tray = new THREE.Group(); lift.add(tray);
+    bx(-6.6, 6.6, 0, 0.6, -5.6, 5.6, c, tray); bx(-6.6, 6.6, 0.6, 2, -5.6, -5.1, alu, tray); bx(-6.6, 6.6, 0.6, 2, 5.1, 5.6, alu, tray); bx(6.1, 6.6, 0.6, 2, -5.1, 5.1, alu, tray);
+    hold = sph(1.75, 0xd62f2a, 0, 2.35, 0, tray);
+    bx(-6.1, -5.3, 6.2, 12, -0.4, 0.4, alu, g);
+    const beacon = sph(1, c, -5.7, 12.8, 0, g); beacon.material = new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 0.6 });
+    let ht = 2;
+    const setH = h => { tray.position.y = h; const an = Math.asin(clamp(h / 12.4, 0, 0.97)); for (const [a, s] of arms) { a.rotation.z = s * an; a.position.y = h / 2; } };
+    setH(ht);
+    anim = (t, carry) => { ht = lerp(ht, carry ? 9 + Math.sin(t * 2) * 0.3 : 2, 0.08); setH(ht); beacon.material.emissiveIntensity = 0.4 + 0.4 * Math.abs(Math.sin(t * 3)); };
   } else {                          // Green: three-wheel omni base, turntable arm and AI-vision camera post
     const base = cyl(10, 10, 3, C.ply, 0, 4.5, 0, g, 6); base.rotation.y = Math.PI / 6;
     const rim = cyl(10.4, 10.4, 1.2, c, 0, 3.4, 0, g, 6); rim.rotation.y = Math.PI / 6;
@@ -1039,7 +1053,7 @@ function makeBot(c, kind) {
     anim = (t, carry) => { tt.rotation.y = Math.sin(t * 0.8) * 0.5; boom.rotation.z = lerp(boom.rotation.z, carry ? 0.35 : -0.15, 0.06); };
   }
   hold.visible = false;
-  return { g, hold, anim };
+  return { g, hold, anim, kind };
 }
 // kinematic drivers: robot & AI bots push physics pieces with real velocity
 const KDRV = [];
@@ -1059,10 +1073,12 @@ for (const s of [[8.7, 0.3, 7.5, 0, 4.3, 0], [8.8, 1.5, 0.5, 0, 0.9, 7.3], [8.8,
   R.body.addShape(new CANNON.Box(V3(s[0], s[1], s[2])), V3(s[3], s[4], s[5]));
 R.body.position.set(R.x, 0.02, R.z); R.body.quaternion.setFromAxisAngle(V3(0, 1, 0), R.h); R.body.updateMassProperties(); world.addBody(R.body);
 const clawBody = new CANNON.Body({ mass: 0, type: CANNON.Body.KINEMATIC, allowSleep: false }); clawBody.addShape(new CANNON.Sphere(1.3)); world.addBody(clawBody);
+// every colour always drives its own design; colours are shuffled each match, so 3 of the 4 designs take the field
+const MODEL_OF = { Red: 'lift', Yellow: 'tread', Green: 'arm', Blue: 'scissor' };
 const BOTS = {
-  red:    Object.assign(makeBot(QD.red.c, 'lift'),    { q: 'red', x: -124, z: -124, h: 0, path: [], wait: 3, carry: false, tasks: [{ t: 22, k: 'valve' }, { t: 52, k: 'drone' }] }),
-  yellow: Object.assign(makeBot(QD.yellow.c, 'tread'), { q: 'yellow', x: 124, z: 124, h: Math.PI, path: [], wait: 2, carry: false, tasks: [] }),
-  green:  Object.assign(makeBot(QD.green.c, 'arm'),  { q: 'green', x: -124, z: 124, h: 0, path: [], wait: 4, carry: false, tasks: [] })
+  red:    Object.assign(makeBot(QD.red.c, MODEL_OF[NM('red')]),    { q: 'red', x: -124, z: -124, h: 0, path: [], wait: 3, carry: false, tasks: [{ t: 22, k: 'valve' }, { t: 52, k: 'drone' }] }),
+  yellow: Object.assign(makeBot(QD.yellow.c, MODEL_OF[NM('yellow')]), { q: 'yellow', x: 124, z: 124, h: Math.PI, path: [], wait: 2, carry: false, tasks: [] }),
+  green:  Object.assign(makeBot(QD.green.c, MODEL_OF[NM('green')]),  { q: 'green', x: -124, z: 124, h: 0, path: [], wait: 4, carry: false, tasks: [] })
 };
 for (const b of Object.values(BOTS)) b.k = kinDriver(b, [[9, 3, 8, 0, 5.5, 0]]);
 
@@ -1202,7 +1218,7 @@ function plan(tg) {
     }
     case 'drone':
       if (s.droneScored) return { text: `${own ? 'Your' : POS(tg.q)} drone is deployed`, off: 1 };
-      return { text: `Hold A to crank ${who} drone handle`, hold: 1 };
+      return { text: `Hold ${btn('A')} to crank ${who} drone handle`, hold: 1 };
     case 'fruit': {
       const n = vineFruit(tg.q).length;
       if (!n) return { text: 'Fruit vine is picked clean', off: 1 };
@@ -1684,13 +1700,11 @@ function applyLabels() {
   $('padName').textContent = PF.short;
   const kb = inputMode === 'kbm', tc = inputMode === 'touch';
   $('drvStrip').innerHTML = kb ? '<i class="gp">W</i><i class="gp">S</i>drive <i class="gp">A</i><i class="gp">D</i>turn <i class="gp">⇧</i>slow' : '<i class="gp">L↕</i><i class="gp">R↕</i>wheels';
-  $('drvCard').innerHTML = kb ? '<b>Drive</b><i class="gp">W</i><i class="gp">S</i>forward / back<br><i class="gp">A</i><i class="gp">D</i>turn left / right<br>Hold <i class="gp">Shift</i>for slow, precise moves.'
+  $('drvHow').innerHTML = kb ? '<b>Drive</b><i class="gp">W</i><i class="gp">S</i>forward / back<br><i class="gp">A</i><i class="gp">D</i>turn left / right<br>Hold <i class="gp">Shift</i>for slow, precise moves.'
     : tc ? '<b>Drive: tank style</b>Left on-screen stick runs the left wheel, right stick the right wheel. Push both up to drive straight; opposite directions spin in place.'
     : `<b>Drive: tank style</b><i class="gp">L stick ↕</i>left wheel<br><i class="gp">R stick ↕</i>right wheel<br>Both forward drives straight; opposite directions spin in place. Click either stick (${PF.L.LS}) for slow mode.`;
-  $('armExtra').innerHTML = kb ? '<br><i class="gp">Mouse wheel</i>arm · <i class="gp">Left click</i>close claw · <i class="gp">Right click</i>open claw' : '';
   const go = kb ? 'Press Enter or click' : tc ? 'Tap' : `Press ${PF.L.START}`;
   $('startBtn').textContent = go + ' to begin'; $('againBtn').textContent = go + ' to play again';
-  $('drvHow').innerHTML = $('drvCard').innerHTML;
   $('padPause').innerHTML = `Press ${btn('START')} to pause game`;
   if (TUT) renderTut();
   $('pHint').textContent = tc ? '' : inputMode === 'pad' ? `Stick or D-pad to choose · ${PF.L.A} or ${PF.L.X} to select · ${PF.L.B} goes back · ${PF.L.START} resumes` : `${PF.L.START} resumes · ${PF.L.B} goes back`;
@@ -1763,7 +1777,12 @@ function openRules() {
 function closeRules() { if (setOpen()) closeSettings(); $('rules').style.display = 'none'; if (pausedFor) state = pausedFor; pausedFor = null; for (const k in edge) edge[k] = false; }
 $('helpBtn').onclick = openRules; $('rulesClose').onclick = closeRules;
 $('pHow').onclick = () => showPause('how'); $('pRules').onclick = () => showPause('rules');
-for (const b of document.querySelectorAll('.pBack')) b.onclick = () => showPause('main');
+for (const b of document.querySelectorAll('.pBack')) b.onclick = () => state === 'menu' ? closeInfo() : showPause('main');
+// the start screen opens the same How to play / Rules pages; Back returns to the start screen
+function infoOpen() { return state === 'menu' && $('rules').style.display === 'flex'; }
+function openInfo(v) { $('rules').style.display = 'flex'; showPause(v); for (const k in edge) edge[k] = false; }
+function closeInfo() { const v = pauseView; $('rules').style.display = 'none'; showPause('main'); $(v === 'rules' ? 'rulesBtn' : 'howBtn').focus(); for (const k in edge) edge[k] = false; }
+$('howBtn').onclick = () => openInfo('how'); $('rulesBtn').onclick = () => openInfo('rules');
 $('pSet').onclick = () => openSettings();
 $('pRestart').onclick = () => { const b = $('pRestart'); if (b.classList.contains('arm')) location.reload(); else { b.classList.add('arm'); b.textContent = 'Select again to restart (this match is lost)'; } };
 
@@ -2058,7 +2077,7 @@ let elapsed = 0, physAcc = 0, camOverride = null;
 function update(dt) {
   pollPad();
   menuPad(dt);
-  if (state === 'menu') { if (setOpen()) { if (edge.START || edge.B) closeSettings(); } else if (edge.START || edge.A) startMatch(); }
+  if (state === 'menu') { if (setOpen()) { if (edge.START || edge.B) closeSettings(); } else if (infoOpen()) { if (edge.START || edge.B) closeInfo(); } else if (edge.START || edge.A) startMatch(); }
   else if (state === 'end') { if (edge.START || edge.A) location.reload(); }
   else if (state === 'pause') {
     if (edge.START || edge.B) { if (setOpen()) closeSettings(); else if (pauseView !== 'main') showPause('main'); else closeRules(); }
@@ -2105,7 +2124,7 @@ function update(dt) {
   for (const k in edge) edge[k] = false;
   // prompt
   let txt = glide ? `Grabbing ${glide.name}` : '';
-  if (promptCur) txt = (promptCur.off ? '' : btn('A')) + promptCur.text;
+  if (promptCur) txt = (promptCur.off || promptCur.hold ? '' : btn('A')) + promptCur.text;   // hold prompts name their button in the sentence
   if (!txt && playing && !auto && !robot.plate && R.clawOpenT && plateAtClaw()) txt = btn('LT') + 'Close the claw on this plate stem';
   if (!txt && playing && !auto && robot.plate && R.arm < 0.25) txt = btn('LB') + 'Open the claw to release the plate here';
   if (!txt && playing && !auto && inAutoZone() && robot.plate && classify(robot.plate.stack)) txt = btn('Y') + 'Run autonomous: deliver this meal to a dining table (+50)';
@@ -2214,7 +2233,6 @@ addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; cam
 $('teamName').textContent = ME; $('teamSw').style.background = QD.blue.css; document.documentElement.style.setProperty('--acc', QD.blue.css === '#f0c21a' ? '#b8900c' : QD.blue.css);
 document.querySelectorAll('.myc').forEach(e => e.textContent = me);
 document.querySelectorAll('.myC').forEach(e => { e.textContent = me; e.style.color = QD.blue.css; });
-$('others').textContent = ['red', 'yellow', 'green'].map(NM).join(', ').replace(/, ([^,]*)$/, ' and $1');
 setMode(MOBILE ? 'touch' : 'kbm');
 camPos.set(220, 150, -230); camLook.set(60, 0, -60);
 window.__game = {
