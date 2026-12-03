@@ -1388,7 +1388,7 @@ function driveTo(o, tx, tz, dt, spd, arc) {   // arc: keep rolling while turning
   if (d < 1.5) return true;
   const want = Math.atan2(-dz, dx); let dh = Math.atan2(Math.sin(want - o.h), Math.cos(want - o.h));
   o.h += clamp(dh, -2.6 * dt, 2.6 * dt);
-  if (Math.abs(dh) < (arc ? 1.4 : 0.25)) { const s = Math.min(spd * dt * (arc ? Math.max(0.4, Math.cos(dh)) : 1), d); o.x += Math.cos(o.h) * s; o.z -= Math.sin(o.h) * s; }
+  if (Math.abs(dh) < (arc ? 2.4 : 0.25)) { const s = Math.min(spd * dt * (arc ? Math.max(0.3, Math.cos(dh)) : 1), d); o.x += Math.cos(o.h) * s; o.z -= Math.sin(o.h) * s; }
   return false;
 }
 function stepAuto(dt) {
@@ -1424,31 +1424,52 @@ function clearSeg(a, c) {
   }
   return true;
 }
+/* ---- Route finding for the computer robots: A* on a 6 in grid around walls, stations, the dining room and your robot ---- */
+const GS = 6, GN = 45, G0 = -132;
+let GSTAT = null;
+function replan(b, goal) {
+  if (!GSTAT) { GSTAT = new Uint8Array(GN * GN); for (let i = 0; i < GN; i++) for (let j = 0; j < GN; j++) GSTAT[i * GN + j] = clearSeg({ x: G0 + i * GS, z: G0 + j * GS }, { x: G0 + i * GS, z: G0 + j * GS }) ? 1 : 0; }
+  const cell = v => clamp(Math.round((v.x - G0) / GS), 0, GN - 1) * GN + clamp(Math.round((v.z - G0) / GS), 0, GN - 1);
+  const px = n => G0 + (n / GN | 0) * GS, pz = n => G0 + (n % GN) * GS;
+  const S0 = cell(b), GL = cell(goal), gi = GL / GN | 0, gj = GL % GN;
+  const ok = n => n === GL || n === S0 || (GSTAT[n] && Math.hypot(px(n) - R.x, pz(n) - R.z) > 27);
+  const g = new Float32Array(GN * GN).fill(1e9), fs = new Float32Array(GN * GN).fill(1e9), from = new Int32Array(GN * GN).fill(-1), done = new Uint8Array(GN * GN), open = [S0];
+  g[S0] = 0; fs[S0] = Math.hypot((S0 / GN | 0) - gi, (S0 % GN) - gj);
+  while (open.length) {
+    let bi = 0; for (let k = 1; k < open.length; k++) if (fs[open[k]] < fs[open[bi]]) bi = k;
+    const n = open[bi]; open[bi] = open[open.length - 1]; open.pop();
+    if (n === GL) break; if (done[n]) continue; done[n] = 1;
+    const ni = n / GN | 0, nj = n % GN;
+    for (let di = -1; di <= 1; di++) for (let dj = -1; dj <= 1; dj++) {
+      if (!di && !dj) continue; const a = ni + di, c = nj + dj; if (a < 0 || c < 0 || a >= GN || c >= GN) continue;
+      const m = a * GN + c; if (done[m] || !ok(m) || (di && dj && (!ok(ni * GN + c) || !ok(a * GN + nj)))) continue;
+      const t = g[n] + (di && dj ? 1.414 : 1); if (t < g[m]) { g[m] = t; fs[m] = t + Math.hypot(a - gi, c - gj); from[m] = n; open.push(m); }
+    }
+  }
+  if (GL !== S0 && from[GL] < 0) return null;
+  const pts = []; for (let n = GL; n !== S0 && n >= 0; n = from[n]) pts.push({ x: px(n), z: pz(n) }); pts.reverse();
+  pts.pop();   // the last cell is the goal itself, which stays on the path
+  const out = []; let cur = { x: b.x, z: b.z }, i = 0;   // keep only the corners: jump to the farthest point in clear, safe view
+  while (i < pts.length) { let k = pts.length - 1; while (k > i && !(clearSeg(cur, pts[k]) && segGap(cur, pts[k], R) > 25)) k--; out.push(pts[k]); cur = pts[k]; i = k + 1; }
+  return out;
+}
 function stepBot(b, dt, elapsed) {
   if (b.penT > 0) { b.penT -= dt; return; }   // disabled after a foul
   if (b.path.length) {
     let w = b.path[0];
     if (b.detCd > 0) b.detCd -= dt;
-    // yield to the player's robot instead of bumping it; detour around if it stays in the way
     const dx = R.x - b.x, dz = R.z - b.z, d = Math.hypot(dx, dz), f = fwd(b.h);
     const walled = Math.sign(R.z) !== Math.sign(b.z) && Math.abs(R.x) > 60 && Math.abs(b.x) > 60;
     if (b.pushT > 0) b.pushT -= dt;
-    if (!walled && !(b.pushT > 0) && d < 42 && (dx * f.x + dz * f.z) / Math.max(d, 1) > 0.15 && !w.det && segGap(b, w, R) < 28) {   // only react if its route would actually bump you
-      b.blocked = (b.blocked || 0) + dt;
-      // steer around you straight away, curving past without stopping; only wait if there is no way around yet
-      let det = null;
-      if (!(b.detCd > 0)) {
-        b.detCd = 0.25;
-        const side = (f.x * dz - f.z * dx) > 0 ? -1 : 1;
-        for (const sd of [side, -side]) for (const A of [24, 14, 32, 4]) for (const D of [32, 40, 48, 58, 68]) {
-          if (det) break;
-          const pt = { x: b.x + f.x * A - f.z * sd * D, z: b.z + f.z * A + f.x * sd * D };
-          if (clearSeg(b, pt) && clearSeg(pt, w) && segGap(b, pt, R) > 24 && segGap(pt, w, R) > 24) det = pt;   // the whole curve stays clear of you
-        }
-      }
-      if (det) { b.path.unshift({ x: det.x, z: det.z, det: 1 }); w = b.path[0]; b.arcN = 2; b.blocked = 0; }
-      else if (b.blocked >= 1.4) { b.pushT = 3; b.blocked = 0; return; }   // boxed in: carry on and shove through
-      else return;
+    // the moment its route would bump you, it recalculates a new route around you (no waiting)
+    const onDet = !!w.det, cut = segGap(b, w, R) < (onDet ? 23 : 28);
+    if (!walled && !(b.pushT > 0) && d < 42 && (dx * f.x + dz * f.z) / Math.max(d, 1) > 0.15 && cut && !(b.detCd > 0)) {
+      b.detCd = 0.15;
+      while (b.path.length > 1 && b.path[0].det) b.path.shift();   // drop the old detour
+      const goal = b.path[0], route = replan(b, goal);
+      if (route) { for (let k = route.length - 1; k >= 0; k--) b.path.unshift({ x: route[k].x, z: route[k].z, det: 1 }); b.arcN = route.length + 1; }
+      else b.pushT = 3;   // completely boxed in: carry on and shove through
+      w = b.path[0];
     }
     b.blocked = 0;
     if (driveTo(b, w.x, w.z, dt, 26 * (0.8 + 0.45 * diff), b.arcN > 0)) { if (b.arcN > 0) b.arcN--; b.path.shift(); if (!b.path.length && b.onArrive) { const fn = b.onArrive; b.onArrive = null; fn(); } }
