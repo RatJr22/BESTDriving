@@ -1495,6 +1495,12 @@ function replan(b, goal) {
 }
 function stepBot(b, dt, elapsed) {
   if (b.penT > 0) { b.penT -= dt; return; }   // disabled after a foul
+  if (b.face) {   // autonomous run: turn to face the table, settle, then set the meal down
+    const F = b.face, want = Math.atan2(-(F.z - b.z), F.x - b.x), dh = Math.atan2(Math.sin(want - b.h), Math.cos(want - b.h));
+    b.h += clamp(dh, -2.4 * dt, 2.4 * dt);
+    if (Math.abs(dh) < 0.05 && (F.t += dt) > 0.6) { b.face = null; F.done(); }
+    return;
+  }
   if (b.path.length) {
     let w = b.path[0];
     if (b.detCd > 0) b.detCd -= dt;
@@ -1503,7 +1509,7 @@ function stepBot(b, dt, elapsed) {
     if (b.pushT > 0) b.pushT -= dt;
     // the moment its route would bump you, it recalculates a new route around you (no waiting)
     const onDet = !!w.det, cut = segGap(b, w, R) < (onDet ? 23 : 28);
-    if (!walled && !(b.pushT > 0) && d < 42 && (dx * f.x + dz * f.z) / Math.max(d, 1) > 0.15 && cut && !(b.detCd > 0)) {
+    if (!b.autoRun && !walled && !(b.pushT > 0) && d < 42 && (dx * f.x + dz * f.z) / Math.max(d, 1) > 0.15 && cut && !(b.detCd > 0)) {
       b.detCd = 0.15;
       while (b.path.length > 1 && b.path[0].det) b.path.shift();   // drop the old detour
       const goal = b.path[0], route = replan(b, goal);
@@ -1551,12 +1557,24 @@ function aiTrip(b, pt, act) {   // carry the finished meal somewhere, place it, 
   b.hold.visible = true; b.path = [{ x: pt.x, z: pt.z }];
   b.onArrive = () => { act(); b.hold.visible = false; b.wait = 1; const h = mp(b.q, 124, -124); b.path = [h]; };
 }
-function aiTable(q, st) {   // Green: an autonomous run onto the nearest free dining table
-  const free = TABLES.filter(t => !t.occ); if (!free.length) { homePlate(q, st); return; }
-  const e = mp(q, 54, -18); free.sort((a, b) => Math.hypot(a.x - e.x, a.z - e.z) - Math.hypot(b.x - e.x, b.z - e.z));
-  const tb = free[0]; tb.occ = q;
+function aiTable(q, st, tb) {   // set a meal on a dining table, scored as autonomous
   const p = makePlate(q, tb.x, tb.z, 3.75); st.forEach(t => addIng(p, t)); p.auto = tb.id; plateBody(p, true);
   toast(`${NM(q)} scored a dining table autonomously (table ${tb.id})`);
+}
+function aiAutoRun(b, st) {   // Green: a real autonomous run, on the same route Chef D.A.V.E. takes: in through its dining entrance, up the aisle, face the table, place, back out
+  const q = b.q, { mx, mz } = QD[q];
+  const free = TABLES.filter(t => !t.occ); if (!free.length) { homePlate(q, st); return; }
+  const e = mp(q, 54, -18); free.sort((a, c) => Math.hypot(a.x - e.x, a.z - e.z) - Math.hypot(c.x - e.x, c.z - e.z));
+  const tb = free[0]; tb.occ = q;   // reserved now, so nobody else takes it on the way
+  const zA = tb.z * mz > 0 ? 18 : -18, P = (x, z) => { const v = mp(q, x, z); return { x: v.x, z: v.z }; };
+  const route = [P(90, -30), P(54, -30), P(54, zA), P(tb.x * mx, zA)], door = P(96, -30), home = P(124, -124);
+  b.hold.visible = true; b.autoRun = true; b.arcN = 0;
+  b.path = [door, ...route];
+  b.onArrive = () => { b.face = { x: tb.x, z: tb.z, t: 0, done: () => {
+    aiTable(q, st, tb); b.hold.visible = false;
+    b.path = [...route.slice(0, 3).reverse(), door];
+    b.onArrive = () => { b.autoRun = false; b.path = [home]; b.onArrive = () => { b.wait = 1; }; };
+  } }; };
 }
 function aiShelf(q, st, n) { const w = mp(q, 138.5, -6 - n * 10.5); const p = makePlate(q, w.x, w.z, 5.7); st.forEach(t => addIng(p, t)); plateBody(p, false); }
 function aiBuffet(q, st, n) {
@@ -1571,7 +1589,7 @@ function aiDeliver(b) {   // every few ingredients brought home become a meal; e
   if (++AI_KITCHEN[q] < need) return; AI_KITCHEN[q] = 0;
   const SAL = ['veg', 'dairy'], PIZ = ['grain', 'veg', 'fruit', 'dairy'], SAN = ['grain', 'veg', 'fruit', 'dairy', 'protein', 'grain'];
   const st = r === 'rush' ? SAN : r === 'auto' ? (diff < 1 ? PIZ : SAN) : r === 'display' || r === 'garden' ? (diff < 1.2 ? PIZ : SAN) : diff < 0.5 ? SAL : diff < 1.2 ? PIZ : SAN;
-  if (r === 'auto') { aiTrip(b, mp(q, 96, -30), () => aiTable(q, st)); return; }
+  if (r === 'auto') { aiAutoRun(b, st); return; }
   if (r === 'display') {
     b.mealN = (b.mealN || 0) + 1;
     const onShelf = PLATES.filter(p => p.q === q && zoneOf(p) === 'shelf').length, onBuf = PLATES.filter(p => p.q === q && zoneOf(p) === BUF_OF[q][1]).length;
