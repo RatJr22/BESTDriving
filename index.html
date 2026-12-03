@@ -55,6 +55,10 @@ button:focus-visible{outline:2px solid #fff;outline-offset:1px}
 #tools{top:184px;right:10px;display:flex;gap:0;width:170px;background:none;border:0}
 #tools button{flex:1 1 0;padding:4px 2px;font-size:12px;margin-left:-2px}
 #tools button:first-child{margin-left:0}
+#padPause{top:184px;right:10px;width:170px;padding:7px 8px;font-size:12.5px;font-weight:700;text-align:center;display:none}
+#padPause .gp,#padPause .gb{margin:0 3px;vertical-align:-5px}
+body.padmode #tools{display:none}
+body.padmode #padPause{display:block}
 #prompt{left:50%;bottom:52px;transform:translateX(-50%);padding:8px 14px;font-weight:600;font-size:14px;display:none;max-width:min(600px,92vw);text-align:center;border-color:#5b6778}
 #prompt.off{color:#fca5a5}
 #keys{left:10px;right:10px;bottom:10px;padding:5px 10px;font-size:12px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;line-height:1.2}
@@ -89,6 +93,27 @@ td,th{padding:6px 10px;border-bottom:1px solid var(--line)}
 td.r,th.r{text-align:right;white-space:nowrap}
 tfoot td{font:800 22px "Barlow Condensed",system-ui,sans-serif;border:0}
 .note{font-size:12.5px;color:var(--mut)}
+#settings{z-index:21}
+.pmenu{display:grid;gap:8px;margin:18px 0 10px;max-width:380px}
+.pmenu button{min-height:48px;font-size:16px;font-weight:700;text-align:left;padding:10px 16px}
+.pmenu .go{text-align:center}
+.pmenu #pRestart.arm{border-color:#f87171;color:#fca5a5}
+.tips{margin:0 0 16px;padding-left:20px;color:#cbd5e1;font-size:13.5px;line-height:1.7}
+.tutb{margin-left:8px;min-height:48px;font-size:15px;font-weight:700;padding:10px 18px}
+#tut{left:10px;bottom:56px;width:280px;padding:10px 12px;border-left:6px solid #fde047;display:none;z-index:3}
+#tut h3{margin:2px 0 4px;font:800 21px/1.1 "Barlow Condensed",system-ui;color:#fff}
+#tutX{font-size:13.5px;color:#cbd5e1;line-height:1.55}
+#tut .tbar{height:6px;background:rgba(255,255,255,.12);margin:10px 0 8px}
+#tut .tbar i{display:block;height:100%;width:0;background:#fde047;transition:width .15s}
+#tut button{min-height:30px;font-size:12px;padding:4px 10px}
+body.touch #tut{bottom:auto;top:50%;transform:translateY(-50%);width:200px}
+/* tutorial spotlight: everything is darkened except what the current step needs */
+#tutDim{position:fixed;inset:0;pointer-events:none;z-index:3;display:none;background:rgba(4,6,10,.74)}
+body.tuton #tutDim{display:block}
+body.tuton #prompt{z-index:4}
+body.tutpause #tools,body.tutpause #padPause{z-index:4;box-shadow:0 0 0 3px #fde047,0 0 26px rgba(253,224,71,.6)}
+.padfocus{outline:3px solid #fff !important;outline-offset:2px}
+.srow:has(.padfocus){background:rgba(255,255,255,.07)}
 .card{position:relative}
 .cog{position:absolute;top:12px;right:12px;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;color:var(--mut)}
 .cog:hover{color:#fff}
@@ -144,10 +169,13 @@ body.touch #prompt{bottom:258px;font-size:13px;max-width:92vw}
 @media(max-width:700px){#carry .row.hid{display:none}}
 @media(min-width:700px){body.touch #hud{top:10px;bottom:auto;transform-origin:top center}body.touch #prompt{bottom:180px}body.touch #mini{width:150px;height:150px}body.touch #tools{top:164px;width:150px;flex-direction:row}body.touch #tools button{margin:0 0 0 -2px}}
 @media (prefers-reduced-motion:reduce){#toast,.cog svg{transition:none}}
+/* minimap turned off in Settings: the corner buttons / pause hint move up into its place */
+body.nomini #tools,body.nomini #padPause{top:10px}
 </style>
 </head>
 <body>
 <div id="view"></div>
+<div id="tutDim"></div>
 
 <div id="hud">
   <div class="sb me"><div class="id"><b>#2308</b><span><span id="teamName">Blue</span> Team</span></div><div class="sc"><div class="n" id="score">0</div><small>Your Score</small><i id="teamSw"></i></div></div>
@@ -159,9 +187,11 @@ body.touch #prompt{bottom:258px;font-size:13px;max-width:92vw}
 <div id="mini" class="panel"><canvas id="mm" width="352" height="352"></canvas></div>
 <div id="tools" class="panel">
   <button id="camBtn">Driver</button>
-  <button id="helpBtn">Rules</button>
+  <button id="helpBtn">Pause</button>
   <button id="restartBtn">Restart</button>
 </div>
+<div id="padPause" class="panel"></div>
+<div id="tut" class="panel"><div class="kicker">Tutorial · step <b id="tutN">1</b> of <span id="tutM">7</span></div><h3 id="tutT"></h3><div id="tutX"></div><div class="tbar"><i id="tutBar"></i></div><button id="tutSkip">Skip tutorial</button></div>
 <div id="prompt" class="panel"></div>
 <div id="keys" class="panel">
   <span><b id="padName">Gamepad</b></span>
@@ -200,7 +230,7 @@ body.touch #prompt{bottom:258px;font-size:13px;max-width:92vw}
       <div><b>Buttons</b><i class="gb" data-g="A">A</i>use a station / pick up (hold to crank the drone)<br><i class="gb" data-g="X">X</i>cup onto plate · <i class="gb" data-g="B">B</i>set down<br><i class="gb" data-g="Y">Y</i>autonomous · <i class="gp" data-g="BACK">BACK</i>camera · <i class="gp" data-g="START">START</i>pause</div>
       <div><b>Score</b>Stack ingredients on a <span class="myc">blue</span> plate's stem. Salad 10, pizza 30, sandwich 50. Warming shelf +5, balanced buffet +15, autonomous dining table +50. Plus drinks, drone, valve and harvest bonuses.</div>
     </div>
-    <button class="go" id="startBtn">Press START to begin</button>
+    <button class="go" id="startBtn">Press START to begin</button><button class="tutb" id="tutBtn">Quick tutorial · about 2 min</button>
     <p id="padState"></p>
     <p class="note" id="bestLine"></p>
     <p class="note">Field and robot are modelled from the 2026 Field Drawings (Oct 11) and your team's CAD (Nov 6). Every game piece is a physics body; some station spacing is approximate. <span id="others">Red, Yellow and Green</span> are computer-driven. You may push them, but shove too long and it's a foul. Your team colour is drawn at random every match.</p>
@@ -220,10 +250,19 @@ body.touch #prompt{bottom:258px;font-size:13px;max-width:92vw}
       <label class="srow"><span>UI style<small>Solid tiles, or see-through frosted glass</small></span><select id="sUi"><option value="solid">Solid</option><option value="glass">Glass</option></select></label>
       <label class="srow"><span>Background<small>What surrounds the field</small></span><select id="sBg"><option value="arena">Coliseum arena</option><option value="outdoor">Outdoor field</option><option value="studio">Studio</option><option value="night">Night sky</option></select></label>
       <label class="srow"><span>Minimap<small>Field map in the top right</small></span><input type="checkbox" id="sMini"></label>
-      <label class="srow"><span>Control strip<small>Button reminders along the bottom</small></span><input type="checkbox" id="sStrip"></label>
+      <label class="srow"><span>Control strip<small>Button reminders along the bottom and the Holding panel in the top left</small></span><input type="checkbox" id="sStrip"></label>
       <div class="srow"><span>Best score<small id="sBest">None saved yet</small></span><button id="sReset">Reset</button></div>
     </div>
     <button class="go" id="setClose">Done</button>
+  </div>
+</div>
+
+<div id="tutDone" class="overlay" style="display:none">
+  <div class="card">
+    <div class="kicker">Tutorial complete</div>
+    <h1>You're ready!</h1>
+    <div class="sub">You drove, turned, worked the arm, grabbed a plate, stacked grain on it, opened the fridge and found the pause menu. A real match lasts 3 minutes against three computer teams, and everything else (meals, drinks, bonuses) is in How to play and Rules on the pause menu.</div>
+    <button class="go" id="tutPlay">Play a match</button><button class="tutb" id="tutMenu">Back to menu</button>
   </div>
 </div>
 
@@ -239,6 +278,37 @@ body.touch #prompt{bottom:258px;font-size:13px;max-width:92vw}
 
 <div id="rules" class="overlay" style="display:none">
   <div class="card">
+   <div id="pMain">
+    <div class="kicker">Match paused · the clock is stopped</div>
+    <h1>Game Paused</h1>
+    <div class="pmenu">
+      <button class="go" id="rulesClose">Resume game</button>
+      <button id="pSet">Settings</button>
+      <button id="pHow">How to play</button>
+      <button id="pRules">Rules</button>
+      <button id="pRestart">Restart game</button>
+    </div>
+    <p class="note" id="pHint"></p>
+   </div>
+   <div id="pHowV" style="display:none">
+    <div class="kicker">Paused · how to play</div>
+    <h1 style="font-size:44px">How to play</h1>
+    <div class="grid">
+      <div id="drvHow"></div>
+      <div><b>Arm and claw</b><i class="gp" data-g="RB">RB</i>arm up · <i class="gp" data-g="RT">RT</i>arm down<br><i class="gp" data-g="LB">LB</i>claw open · <i class="gp" data-g="LT">LT</i>claw close<br>With a keyboard, the mouse wheel moves the arm, left click closes the claw and right click opens it.</div>
+      <div><b>Buttons</b><i class="gb" data-g="A">A</i>use a station / pick up (hold to crank the drone)<br><i class="gb" data-g="X">X</i>cup onto plate · <i class="gb" data-g="B">B</i>set down<br><i class="gb" data-g="Y">Y</i>autonomous · <i class="gp" data-g="BACK">BACK</i>camera · <i class="gp" data-g="START">START</i>pause</div>
+      <div><b>Make meals</b>Grab a plate of your colour by its stem, then collect ingredients onto it. Grain on the bottom with three other kinds makes a pizza; grain, all four others and grain on top makes a sandwich. Any two kinds is a salad.</div>
+    </div>
+    <ul class="tips">
+      <li>Watch the prompt at the bottom of the screen: it tells you what the use button will do right now.</li>
+      <li>Open the water valve, fridge and breadbox first, then harvest. Emptying a station earns a harvest bonus.</li>
+      <li>Put finished meals on your warming shelf or balance buffet for bonus points, or leave things in your start area for your spotter.</li>
+      <li>From behind your tape at the dining entrance, run autonomous with a finished meal to place it on a table for +50.</li>
+      <li>Don't drive into the dining room yourself (20-second penalty), and don't shove other robots for too long (−15 foul).</li>
+    </ul>
+    <button class="go pBack">Back</button>
+   </div>
+   <div id="pRulesV" style="display:none">
     <div class="kicker">Paused · quick rules used in this simulator</div>
     <h1 style="font-size:44px">How scoring works</h1>
     <table><tbody>
@@ -254,7 +324,8 @@ body.touch #prompt{bottom:258px;font-size:13px;max-width:92vw}
       <tr><td>Foul: pushing an opponent too long, any team (robot disabled 10 s)</td><td class="r">−15</td></tr>
     </tbody></table>
     <p class="note" style="text-align:left">Robots may control one plate and one cup at a time and only <span class="myc">blue</span> dishware (3.6.1 L, O). Entering the dining room under remote control costs a 20-second penalty. Anything you leave inside your Robot Start Area is collected by your spotter once the robot is fully out of the RSA; the spotter builds the best meals possible in the QCA. Press the vegetable tray's release button to roll all the vegetables out. Source: 2026 BEST Robotics Classic Competition Rules V3.9, Section 3 and Table 3.7.</p>
-    <button class="go" id="rulesClose">Press START to resume</button>
+    <button class="go pBack">Back</button>
+   </div>
   </div>
 </div>
 
@@ -1002,6 +1073,7 @@ for (const b of Object.values(BOTS)) b.k = kinDriver(b, [[9, 3, 8, 0, 5.5, 0]]);
 const robot = { plate: null, cup: null };
 const qca = { pool: { grain: 0, veg: 0, fruit: 0, dairy: 0, protein: 0 }, plates: 0, cups: [], g: new THREE.Group() };
 scene.add(qca.g);
+let TUT = null;   // quick tutorial in progress
 let state = 'menu', T = 180, countT = 0, penT = 0, camMode = 1, auto = null;   // start from the driver station's point of view
 const keys = {}, edge = {};   // positional virtual buttons: A(bottom) B(right) X(left) Y(top) LB RB LT RT BACK START LS RS UP DOWN
 const FLY = [];
@@ -1543,7 +1615,7 @@ const PROFILES = {
   ps4:      { name: 'DualShock 4 (PS4)', short: 'PS4', L: { A: '✕', B: '○', X: '□', Y: '△', LB: 'L1', RB: 'R1', LT: 'L2', RT: 'R2', BACK: 'Share', START: 'Options', LS: 'L3', RS: 'R3' }, C: { A: '#5b7fd6', B: '#e0485a', X: '#d36fb4', Y: '#2fae8f' } },
   switch:   { name: 'Switch Pro Controller', short: 'Switch', L: { A: 'B', B: 'A', X: 'Y', Y: 'X', LB: 'L', RB: 'R', LT: 'ZL', RT: 'ZR', BACK: '−', START: '+', LS: 'LS', RS: 'RS' }, C: { A: '#4b5563', B: '#4b5563', X: '#4b5563', Y: '#4b5563' } },
   kbm:      { name: 'Keyboard & mouse', short: 'Keys', L: { A: 'E', B: 'B', X: 'G', Y: 'T', LB: 'Q', RB: 'R', LT: 'Z', RT: 'F', BACK: 'C', START: 'Esc', LS: 'Shift', RS: 'Shift' }, C: {} },
-  touch:    { name: 'Touch controls', short: 'Touch', L: { A: 'Use', B: 'Drop', X: 'Cup', Y: 'Auto', LB: 'Claw open', RB: 'Arm up', LT: 'Claw close', RT: 'Arm down', BACK: 'Chase', START: 'Rules' }, C: {} },
+  touch:    { name: 'Touch controls', short: 'Touch', L: { A: 'Use', B: 'Drop', X: 'Cup', Y: 'Auto', LB: 'Claw open', RB: 'Arm up', LT: 'Claw close', RT: 'Arm down', BACK: 'Chase', START: 'Pause' }, C: {} },
   generic:  { name: 'Controller', short: 'Gamepad', L: { A: 'A', B: 'B', X: 'X', Y: 'Y', LB: 'LB', RB: 'RB', LT: 'LT', RT: 'RT', BACK: 'Back', START: 'Start', LS: 'L3', RS: 'R3' }, C: { A: '#22a447', B: '#d6322e', X: '#2f6fe0', Y: '#e8b10f' } }
 };
 function brandOf(id) {
@@ -1556,7 +1628,7 @@ function brandOf(id) {
   return 'generic';
 }
 // standard mapping (Chrome/Edge/Safari and most Firefox setups) is identical for every brand
-const MAP_STD = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, BACK: 8, START: 9, LS: 10, RS: 11, UP: 12, DOWN: 13 };
+const MAP_STD = { A: 0, B: 1, X: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, BACK: 8, START: 9, LS: 10, RS: 11, UP: 12, DOWN: 13, LEFT: 14, RIGHT: 15 };
 // raw (non-standard) layouts some browsers report
 const RAW = {
   ps:       { b: { X: 0, A: 1, B: 2, Y: 3, LB: 4, RB: 5, LT: 6, RT: 7, BACK: 8, START: 9, LS: 10, RS: 11 }, ly: 1, ry: 5 },
@@ -1583,6 +1655,7 @@ function pollPad() {
   const ax = gp.axes, raw = std ? null : RAW[brand === 'ps4' || brand === 'ps5' ? 'ps' : brand] || RAW.logitech;
   pad.l = -dz(ax[std ? 1 : raw.ly] || 0);
   pad.r = -dz(ax[std ? 3 : raw.ry] || 0);
+  pad.lx = dz(ax[0] || 0);   // left stick sideways: only used to move around menus
   const M = std ? MAP_STD : raw.b;
   const press = (k, pr) => { if (pr && !pad.prev[k]) edge[k] = true; if (!!pad.prev[k] !== pr) keys[k] = pr; pad.prev[k] = pr; };
   let active = Math.abs(pad.l) > 0.3 || Math.abs(pad.r) > 0.3;
@@ -1604,7 +1677,11 @@ function applyLabels() {
     : `<b>Drive: tank style</b><i class="gp">L stick ↕</i>left wheel<br><i class="gp">R stick ↕</i>right wheel<br>Both forward drives straight; opposite directions spin in place. Click either stick (${PF.L.LS}) for slow mode.`;
   $('armExtra').innerHTML = kb ? '<br><i class="gp">Mouse wheel</i>arm · <i class="gp">Left click</i>close claw · <i class="gp">Right click</i>open claw' : '';
   const go = kb ? 'Press Enter or click' : tc ? 'Tap' : `Press ${PF.L.START}`;
-  $('startBtn').textContent = go + ' to begin'; $('againBtn').textContent = go + ' to play again'; $('rulesClose').textContent = go + ' to resume';
+  $('startBtn').textContent = go + ' to begin'; $('againBtn').textContent = go + ' to play again';
+  $('drvHow').innerHTML = $('drvCard').innerHTML;
+  $('padPause').innerHTML = `Press ${btn('START')} to pause game`;
+  if (TUT) renderTut();
+  $('pHint').textContent = tc ? '' : inputMode === 'pad' ? `Stick or D-pad to choose · ${PF.L.A} or ${PF.L.X} to select · ${PF.L.B} goes back · ${PF.L.START} resumes` : `${PF.L.START} resumes · ${PF.L.B} goes back`;
 }
 let inputMode = '';
 function showInput() {
@@ -1615,6 +1692,7 @@ function setMode(m) {
   if (m === inputMode) return;
   const first = !inputMode; inputMode = m;
   document.body.classList.toggle('touch', m === 'touch');
+  document.body.classList.toggle('padmode', m === 'pad');   // controller: corner buttons give way to a pause hint
   PF = m === 'pad' ? PROFILES[pad.brand || 'generic'] : PROFILES[m];
   applyLabels(); showInput(); lastTxt = null; renderCarry();
   if (!first && state === 'play') toast(`Switched to ${PF.name.toLowerCase()}`);
@@ -1655,9 +1733,62 @@ $('camBtn').onclick = cycleCam;
 $('restartBtn').onclick = () => location.reload();
 $('againBtn').onclick = () => location.reload();
 let pausedFor = null;
-function openRules() { $('rules').style.display = 'flex'; pausedFor = state; if (state === 'play') state = 'pause'; }
-function closeRules() { $('rules').style.display = 'none'; if (pausedFor === 'play') state = 'play'; pausedFor = null; }
+/* ---- Pause menu: resume, settings, how to play, rules, restart ---- */
+let pauseView = 'main';
+function showPause(v) {
+  pauseView = v;
+  $('pMain').style.display = v === 'main' ? '' : 'none'; $('pHowV').style.display = v === 'how' ? '' : 'none'; $('pRulesV').style.display = v === 'rules' ? '' : 'none';
+  $('pRestart').classList.remove('arm'); $('pRestart').textContent = 'Restart game';
+  $('rules').scrollTop = 0;
+  (v === 'main' ? $('rulesClose') : $('rules').querySelector(`#p${v === 'how' ? 'HowV' : 'RulesV'} .pBack`)).focus();
+}
+function openRules() {
+  if (state !== 'play' && state !== 'count') return;
+  if (TUT && TUT_STEPS[TUT.i] && TUT_STEPS[TUT.i].k === 'pause') TUT.paused = true;   // tutorial: found the pause menu
+  pausedFor = state; state = 'pause'; $('rules').style.display = 'flex'; showPause('main');
+  for (const k in edge) edge[k] = false;
+}
+function closeRules() { if (setOpen()) closeSettings(); $('rules').style.display = 'none'; if (pausedFor) state = pausedFor; pausedFor = null; for (const k in edge) edge[k] = false; }
 $('helpBtn').onclick = openRules; $('rulesClose').onclick = closeRules;
+$('pHow').onclick = () => showPause('how'); $('pRules').onclick = () => showPause('rules');
+for (const b of document.querySelectorAll('.pBack')) b.onclick = () => showPause('main');
+$('pSet').onclick = () => openSettings();
+$('pRestart').onclick = () => { const b = $('pRestart'); if (b.classList.contains('arm')) location.reload(); else { b.classList.add('arm'); b.textContent = 'Select again to restart (this match is lost)'; } };
+
+/* ---- Controller menu navigation (every brand): left stick or D-pad moves, ✕ / A or X confirms, B / ○ goes back ---- */
+const NAV = { dir: '', t: 0 };
+let navEl = null;
+function topOverlay() { for (const id of ['settings', 'rules', 'tutDone', 'end', 'start']) { const o = $(id); if (getComputedStyle(o).display !== 'none') return o; } return null; }
+function navItems(ov) { return [...ov.querySelectorAll('button, input, select')].filter(e => !e.disabled && e.getClientRects().length); }
+function navFocus(e) { if (navEl) navEl.classList.remove('padfocus'); navEl = e; if (e) { e.classList.add('padfocus'); e.focus({ preventScroll: true }); e.scrollIntoView({ block: 'nearest' }); } }
+function navAdjust(el, s) {   // left / right on a slider or a list changes its value
+  if (el.type === 'range') { el.value = +el.value + s * (+el.step || 1); el.dispatchEvent(new Event('input')); el.dispatchEvent(new Event('change')); return true; }
+  if (el.tagName === 'SELECT') { el.selectedIndex = (el.selectedIndex + s + el.options.length) % el.options.length; el.dispatchEvent(new Event('change')); return true; }
+  return false;
+}
+function menuPad(dt) {
+  const ov = inputMode === 'pad' ? topOverlay() : null;
+  if (!ov) { if (navEl) navFocus(null); NAV.dir = ''; return; }
+  const list = navItems(ov); if (!list.length) return;
+  let cur = list.indexOf(navEl);
+  if (cur < 0) { const a = list.indexOf(document.activeElement); cur = a >= 0 ? a : Math.max(0, list.findIndex(e => e.classList.contains('go'))); navFocus(list[cur]); }
+  const sx = pad.lx || 0, sy = pad.l || 0;
+  const d = keys.UP || sy > 0.5 ? 'up' : keys.DOWN || sy < -0.5 ? 'down' : keys.LEFT || sx < -0.5 ? 'left' : keys.RIGHT || sx > 0.5 ? 'right' : '';
+  let go = '';
+  if (d !== NAV.dir) { NAV.dir = d; NAV.t = 0.42; go = d; } else if (d && (NAV.t -= dt) <= 0) { NAV.t = 0.14; go = d; }   // hold to repeat
+  const el = list[cur];
+  if (go) {
+    const s = go === 'down' || go === 'right' ? 1 : -1;
+    if ((go === 'left' || go === 'right') && navAdjust(el, s)) beep(520, .03);
+    else { navFocus(list[(cur + s + list.length) % list.length]); beep(440, .03); }
+  }
+  if (edge.A || edge.X) {   // confirm
+    edge.A = edge.X = false;
+    if (el.type === 'range') return;
+    if (el.tagName === 'SELECT') navAdjust(el, 1); else el.click();
+    beep(660, .05);
+  }
+}
 let best = 0; try { best = +localStorage.getItem('b2b-best') || 0; } catch (e) {}
 if (best) $('bestLine').textContent = 'Your best on this device: ' + best + ' points';
 function startMatch() {
@@ -1668,13 +1799,76 @@ function startMatch() {
 }
 $('startBtn').onclick = startMatch;
 
+/* ---------------- Quick tutorial: six short steps on a quiet field (no clock, rivals parked) ---------------- */
+const TUTM = new THREE.Mesh(new THREE.RingGeometry(1, 1.14, 48), new THREE.MeshBasicMaterial({ color: 0xfde047, transparent: true, opacity: 0.85, side: THREE.DoubleSide, depthWrite: false }));
+TUTM.rotation.x = -Math.PI / 2; TUTM.position.y = 0.3; TUTM.visible = false; scene.add(TUTM);   // glowing ring that marks where to go
+const kk = k => `<i class="gp">${k}</i>`;
+const tutDrive = () => inputMode === 'kbm' ? `Hold ${kk('W')} to drive forward and ${kk('S')} to back up.` : inputMode === 'touch' ? 'Push both on-screen sticks up to drive. Each stick runs one wheel.' : 'Push both sticks forward to drive. Each stick runs one wheel, like a tank.';
+const tutTurn = () => inputMode === 'kbm' ? `Use ${kk('A')} and ${kk('D')} to turn.` : 'Push one stick forward and the other back to spin in place.';
+const TUT_STEPS = [
+  { k: 'drive', t: 'Drive', x: () => `${tutDrive()} Drive a short way toward the plates.`, ok: T => dist(R, T.p0) / 36 },
+  { k: 'turn', t: 'Turn', x: () => `${tutTurn()} Turn about a quarter of the way around.`, ok: T => Math.abs(Math.atan2(Math.sin(R.h - T.h0), Math.cos(R.h - T.h0))) / 1.5 },
+  { k: 'arm', t: 'Move the arm', x: () => `${btn('RB')} raises the arm and ${btn('RT')} lowers it${inputMode === 'kbm' ? ' (the mouse wheel works too)' : ''}. Swing it up or down.`, ok: T => Math.abs(R.armT - T.a0) / 0.9 },
+  { k: 'plate', t: 'Grab a plate', at: { x: 62, z: -123, r: 24 }, x: () => `Drive to the ${me} plates inside the glowing ring. When the bar at the bottom says "Grab the ${me} plate", press ${btn('A')}.`, ok: () => robot.plate ? 1 : 0 },
+  { k: 'grain', t: 'Collect grain', at: { x: 67.4, z: -63, r: 12 }, x: () => robot.plate ? `Carry the plate to your breadbox at the glowing ring and press ${btn('A')} to stack grain on it.` : `Pick a ${me} plate back up first (${btn('A')} at the plates), then take it to the breadbox.`, ok: () => robot.plate && robot.plate.stack.includes('grain') ? 1 : 0 },
+  { k: 'fridge', t: 'Open the fridge', at: { x: 55, z: -64, r: 12 }, x: () => `Drive over to the fridge at the glowing ring, next to the breadbox. When the bar at the bottom says "Open your cold storage fridge", press ${btn('A')}. If the door bumps the robot, back up a little and try again.`, ok: () => doorOpen('blue', 'fridge') ? 1 : 0 },
+  { k: 'pause', t: 'Pause the game', x: () => `Press ${inputMode === 'touch' ? 'the Pause button' : btn('START')} to pause. Settings, Rules and How to play are all in there. Then choose Resume game to finish.`, ok: T => T.paused ? 1 : 0 }
+];
+function renderTut() { const st = TUT && TUT_STEPS[TUT.i]; if (!st) return; $('tutN').textContent = TUT.i + 1; $('tutM').textContent = TUT_STEPS.length; $('tutT').textContent = st.t; $('tutX').innerHTML = st.x(); }
+function startTutorial() {
+  if (state !== 'menu') return;
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
+  $('start').style.display = 'none'; state = 'play'; TUT = { i: 0, init: 0 }; $('tut').style.display = 'block'; document.body.classList.add('tuton');
+  for (const k in edge) edge[k] = false;
+}
+function stepTut(dt) {
+  const st = TUT_STEPS[TUT.i];
+  if (!TUT.init) { TUT.init = 1; TUT.p0 = { x: R.x, z: R.z }; TUT.h0 = R.h; TUT.a0 = R.armT; TUT.last = ''; }
+  const html = st.x(); if (html !== TUT.last) { TUT.last = html; renderTut(); }
+  if (st.at) { TUTM.visible = true; TUTM.position.x = st.at.x; TUTM.position.z = st.at.z; const s = st.at.r * (1 + 0.07 * Math.sin(performance.now() / 180)); TUTM.scale.set(s, s, 1); } else TUTM.visible = false;
+  // spotlight: keep the robot (and where it has to go) lit; the pause step lights the pause button instead
+  const lit = []; if (st.k !== 'pause') lit.push([R.x, 8, R.z, 26]); if (st.at) lit.push([st.at.x, 2, st.at.z, st.at.r]);
+  spotlight(lit); document.body.classList.toggle('tutpause', st.k === 'pause');
+  const p = clamp(st.ok(TUT) || 0, 0, 1); $('tutBar').style.width = (p * 100).toFixed(0) + '%';
+  if (p >= 1) {
+    TUT.i++; TUT.init = 0; beep(880, .12, 'triangle'); cheer(0.4);
+    if (TUT.i >= TUT_STEPS.length) { finishTutorial(); return; }
+    toast(`Nice! Step ${TUT.i + 1} of ${TUT_STEPS.length}: ${TUT_STEPS[TUT.i].t}`, 'gold'); $('tutBar').style.width = '0%'; renderTut();
+  }
+}
+const _sp = new THREE.Vector3();
+function toScreen(x, y, z) { _sp.set(x, y, z).project(camera); return _sp.z > 1 ? null : { x: (_sp.x + 1) / 2 * innerWidth, y: (1 - _sp.y) / 2 * innerHeight }; }
+function spotlight(list) {   // one soft-edged hole in the dark layer that covers every listed spot
+  const cs = [];
+  for (const [x, y, z, r] of list) {
+    const c = toScreen(x, y, z); if (!c) continue;
+    let rad = 0; for (const [ox, oz] of [[r, 0], [-r, 0], [0, r], [0, -r]]) { const e = toScreen(x + ox, y, z + oz); if (e) rad = Math.max(rad, Math.hypot(e.x - c.x, e.y - c.y)); }
+    cs.push({ x: c.x, y: c.y, r: Math.max(60, rad) });
+  }
+  const dim = 'rgba(4,6,10,.74)';
+  if (!cs.length) { $('tutDim').style.background = dim; return; }
+  let o = cs[0];
+  for (const c of cs.slice(1)) { const d = Math.hypot(c.x - o.x, c.y - o.y); if (d + c.r <= o.r) continue; if (d + o.r <= c.r) { o = c; continue; } const R2 = (d + o.r + c.r) / 2, t = (R2 - o.r) / d; o = { x: o.x + (c.x - o.x) * t, y: o.y + (c.y - o.y) * t, r: R2 }; }
+  $('tutDim').style.background = `radial-gradient(circle at ${o.x.toFixed(0)}px ${o.y.toFixed(0)}px, transparent ${o.r.toFixed(0)}px, ${dim} ${(o.r + 70).toFixed(0)}px)`;
+}
+function finishTutorial() {
+  document.body.classList.remove('tuton', 'tutpause');
+  TUT = null; TUTM.visible = false; $('tut').style.display = 'none'; $('prompt').style.display = 'none'; state = 'end';
+  cheer(1); beep(523, .2); setTimeout(() => beep(784, .3), 180);
+  $('tutDone').style.display = 'flex'; $('tutPlay').focus();
+}
+$('tutBtn').onclick = startTutorial;
+$('tutSkip').onclick = () => location.reload();
+$('tutMenu').onclick = () => location.reload();
+$('tutPlay').onclick = () => { try { sessionStorage.setItem('b2b-auto', '1'); } catch (e) {} location.reload(); };
+
 /* ---------------- Settings: the cog on the start screen, saved on this device ---------------- */
 const SET = Object.assign({ vol: 100, crowd: true, rumble: true, cam: 1, gfx: 'high', mini: true, strip: true, ui: 'solid', bg: 'arena' }, (() => { try { return JSON.parse(localStorage.getItem('b2b-settings')) || {}; } catch (e) { return {}; } })());
 function applySettings() {
   try { localStorage.setItem('b2b-settings', JSON.stringify(SET)); } catch (e) {}
   renderer.setPixelRatio(SET.gfx === 'low' ? 1 : Math.min(devicePixelRatio, MOBILE ? 1.5 : 2)); renderer.setSize(innerWidth, innerHeight);
-  $('mini').style.display = SET.mini ? '' : 'none';
-  $('keys').style.display = SET.strip ? '' : 'none';
+  $('mini').style.display = SET.mini ? '' : 'none'; document.body.classList.toggle('nomini', !SET.mini);
+  $('keys').style.display = $('carry').style.display = SET.strip ? '' : 'none';   // the Holding panel goes with the control strip
   if (state === 'menu') { camMode = SET.cam; $('camBtn').textContent = CAMS[camMode]; }
   $('sVolO').textContent = SET.vol + '%';
   document.body.classList.toggle('glass', SET.ui === 'glass');
@@ -1687,7 +1881,7 @@ function openSettings() {
   $('settings').style.display = 'flex'; $('setClose').focus();
   for (const k in edge) edge[k] = false;   // the key that opened the menu must not also start the match
 }
-function closeSettings() { $('settings').style.display = 'none'; $('setBtn').focus(); for (const k in edge) edge[k] = false; }
+function closeSettings() { $('settings').style.display = 'none'; (state === 'pause' ? $('pSet') : $('setBtn')).focus(); for (const k in edge) edge[k] = false; }
 $('setBtn').onclick = openSettings; $('setClose').onclick = closeSettings;
 $('sVol').oninput = e => { SET.vol = +e.target.value; applySettings(); };
 $('sVol').onchange = () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} beep(660, .12); };
@@ -1851,9 +2045,13 @@ function physStep(dt) {
 let elapsed = 0, physAcc = 0, camOverride = null;
 function update(dt) {
   pollPad();
+  menuPad(dt);
   if (state === 'menu') { if (setOpen()) { if (edge.START || edge.B) closeSettings(); } else if (edge.START || edge.A) startMatch(); }
   else if (state === 'end') { if (edge.START || edge.A) location.reload(); }
-  else if (state === 'pause') { if (edge.START || edge.B) closeRules(); for (const k in edge) edge[k] = false; return; }
+  else if (state === 'pause') {
+    if (edge.START || edge.B) { if (setOpen()) closeSettings(); else if (pauseView !== 'main') showPause('main'); else closeRules(); }
+    for (const k in edge) edge[k] = false; return;
+  }
   else if (edge.START && state === 'play') { openRules(); for (const k in edge) edge[k] = false; return; }
   if (state === 'count') {
     countT -= dt; const n = Math.ceil(countT - 1);
@@ -1862,7 +2060,7 @@ function update(dt) {
     if (countT <= 0) { state = 'play'; $('banner').style.display = 'none'; }
   }
   let playing = state === 'play';
-  if (playing) { T -= dt; elapsed += dt; if (T <= 0) { T = 0; endMatch(); playing = false; } else { aiTables(elapsed); spotter(dt); } }
+  if (playing && !TUT) { T -= dt; elapsed += dt; if (T <= 0) { T = 0; endMatch(); playing = false; } else { aiTables(elapsed); spotter(dt); } }
   // tank drive
   R.wl = R.wr = 0;
   if (playing && !auto && penT <= 0) {
@@ -1900,8 +2098,8 @@ function update(dt) {
   if (!txt && playing && !auto && robot.plate && R.arm < 0.25) txt = btn('LB') + 'Open the claw to release the plate here';
   if (!txt && playing && !auto && inAutoZone() && robot.plate && classify(robot.plate.stack)) txt = btn('Y') + 'Run autonomous: deliver this meal to a dining table (+50)';
   if (txt !== lastTxt) { lastTxt = txt; $('prompt').innerHTML = txt; $('prompt').style.display = txt ? 'block' : 'none'; $('prompt').className = 'panel' + (promptCur && promptCur.off ? ' off' : ''); }
-  if (playing) for (const b of Object.values(BOTS)) { b.px = b.x; b.pz = b.z; stepBot(b, dt, elapsed); }
-  if (playing) botPushFouls(dt);
+  if (playing && !TUT) for (const b of Object.values(BOTS)) { b.px = b.x; b.pz = b.z; stepBot(b, dt, elapsed); }
+  if (playing && !TUT) botPushFouls(dt);
   if (playing && !auto && penT <= 0) pushBots(dt);
   // robot visuals
   R.g.position.set(R.x, 0, R.z); R.g.rotation.y = R.h;
@@ -1940,6 +2138,7 @@ function update(dt) {
     B.tilt = lerp(B.tilt, target, 1 - Math.exp(-dt * 3)); B.plat.rotation.x = B.tilt;
     if (Math.abs(target - B.tilt) > 0.002) for (const p of PLATES) if (p.body && zoneOf(p).startsWith('buffet')) p.body.wakeUp(); }
   physStep(dt);
+  if (TUT && state === 'play') stepTut(dt);
   // HUD
   const m = Math.floor(T / 60), sec = Math.floor(T % 60);
   $('timer').textContent = String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0'); $('timer').className = 'n' + (T < 30 ? ' low' : '');
@@ -2012,6 +2211,7 @@ window.__game = {
   qca, elapsed: () => elapsed, BOTS, COL, R, robot, S, score, PLATES, CUPS, PIECES, BUFFET, TABLES, zoneOf, countIn, vineFruit, world,
   state: () => state, setT: v => T = v, plan, findTarget, startAuto
 };
+try { if (sessionStorage.getItem('b2b-auto')) { sessionStorage.removeItem('b2b-auto'); startMatch(); } } catch (e) {}   // "Play a match" from the tutorial
 loop();
 }
 </script>
