@@ -249,10 +249,11 @@ body.demo>:not(#view):not(#hud):not(#demo):not(#logoC):not(script):not(style){di
 #demo .dTag{position:absolute;left:24px;bottom:24px;font:800 14px Barlow,system-ui;letter-spacing:.2em;color:#fff;background:#dc2626;padding:5px 10px 5px 26px}
 #demo .dTag::before{content:"";position:absolute;left:10px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#fff;animation:dBlink 1s steps(2) infinite}
 #demo .dCap{position:absolute;left:50%;bottom:clamp(70px,13vh,120px);transform:translateX(-50%);width:min(1000px,92vw);text-align:center}
-#demo .dCap b{display:block;font:800 clamp(30px,5vw,56px)/1 "Barlow Condensed",system-ui;color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.7);text-transform:uppercase;letter-spacing:.02em}
+#demo .dCap b{display:block;font:800 clamp(30px,5vw,56px)/1 "Barlow Condensed",system-ui;color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.7);letter-spacing:.01em}
 #demo .dCap span{display:block;margin-top:8px;font:600 clamp(15px,2vw,20px)/1.35 Barlow,system-ui;color:#e2e8f0;text-shadow:0 2px 8px rgba(0,0,0,.8)}
 #demo .dCap.in{animation:dIn .6s ease-out}
-#demo .dPress{position:absolute;left:50%;top:clamp(110px,19vh,170px);transform:translateX(-50%);font:800 clamp(26px,4.4vw,48px) "Barlow Condensed",system-ui;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:rgba(8,11,16,.55);border:2px solid rgba(255,255,255,.35);padding:10px 30px;white-space:nowrap;animation:dPulse 1.6s ease-in-out infinite}
+#demo .dHead{position:absolute;left:50%;top:clamp(96px,15vh,130px);transform:translateX(-50%);font:800 clamp(16px,2.2vw,24px) Barlow,system-ui;letter-spacing:.16em;text-transform:uppercase;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.85);white-space:nowrap}
+#demo .dPress{position:absolute;left:50%;top:calc(clamp(96px,15vh,130px) + 48px);transform:translateX(-50%);font:800 clamp(26px,4.4vw,48px) "Barlow Condensed",system-ui;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:rgba(8,11,16,.55);border:2px solid rgba(255,255,255,.35);padding:10px 30px;white-space:nowrap;animation:dPulse 1.6s ease-in-out infinite}
 body.glass #demo .dPress{border-radius:14px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 @keyframes dPulse{0%,100%{opacity:1}50%{opacity:.35}}
 @keyframes dBlink{50%{opacity:0}}
@@ -319,7 +320,7 @@ body.glass #sTitle{background:rgba(255,255,255,.08);border-color:rgba(255,255,25
   </div>
 </div>
 
-<div id="demo" aria-live="polite"><div class="dPress" id="dPress">Press any button</div><div class="dCap" id="dCap"><b id="dT"></b><span id="dS"></span></div><div class="dTag">DEMO</div></div>
+<div id="demo" aria-live="polite"><div class="dHead">BEST Robotics 2026 · Byte to Bite</div><div class="dPress" id="dPress">Press any button</div><div class="dCap" id="dCap"><b id="dT"></b><span id="dS"></span></div><div class="dTag">DEMO</div></div>
 
 <div id="settings" class="overlay" style="display:none">
   <div class="card">
@@ -2538,7 +2539,7 @@ camPos.set(220, 150, -230); camLook.set(60, 0, -60);
 let idleAt = performance.now();
 function poke() { idleAt = performance.now(); if (state === 'demo') endDemo(); }
 const DEMO_SC = [
-  { d: 8, cam: 'orbit', t: 'BEST Robotics 2026 · Byte to Bite', s: 'Four robots share one kitchen. You have three minutes to score the most points.' },
+  { d: 8, cam: 'orbit', t: 'CultivATE · Team #2308', s: 'Four robots share one kitchen. You have three minutes to score the most points.' },
   { d: 9, cam: 'me', t: 'Drive your robot', s: 'Tank drive: each stick runs one side of the robot. Swing the arm and close the claw to grab plates.' },
   { d: 9, cam: 'bot', i: 0, t: 'Gather ingredients', s: 'Open the fridge and breadbox, turn the valve and pick from the garden to collect food.' },
   { d: 9, cam: 'bot', i: 1, t: 'Build a meal', s: 'Stack ingredients on a plate. A complete meal with a drink scores far more than loose food.' },
