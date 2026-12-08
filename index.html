@@ -228,6 +228,19 @@ body.touch #toast{top:70px}
 body.touch #prompt{bottom:258px;font-size:13px;max-width:92vw}
 @media(min-width:700px){body.touch #hud{top:10px;bottom:auto;transform-origin:top center}body.touch #prompt{bottom:180px}body.touch #mini{width:150px;height:150px}body.touch #tools{top:164px;width:150px;flex-direction:row}body.touch #tools button{margin:0 0 0 -2px}}
 @media (prefers-reduced-motion:reduce){#toast,.cog svg{transition:none}}
+/* tablets (iPad): bigger sticks and buttons for thumbs */
+@media (min-width:760px) and (min-height:700px){
+  body.touch .stick{width:170px;height:170px;bottom:24px}
+  body.touch #stL{left:24px}body.touch #stR{right:24px}
+  body.touch .stick .knob{width:72px;height:72px;margin:-36px 0 0 -36px}
+  body.touch .stick .lane{width:18px;margin-left:-9px}
+  body.touch .stick span{font-size:14px;top:-24px}
+  body.touch .tb{bottom:228px}body.touch #lb{left:24px}body.touch #rb{right:24px}
+  body.touch .tb button{width:86px;height:62px;font-size:15px}
+  body.touch #mb{grid-template-columns:repeat(2,78px);bottom:24px}
+  body.touch #mb button{width:78px;height:72px;font-size:16px}
+  body.touch #prompt{bottom:200px;font-size:16px}
+}
 /* full-screen main menu */
 #start{padding:0}
 #start>.card{max-width:none;width:100%;min-height:100%;margin:0;border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:72px 24px 40px;background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--acc) 18%,var(--tile)) 0%,var(--tile) 62%)}
@@ -1921,7 +1934,7 @@ addEventListener('mousemove', e => { if (inputMode === 'touch' && (Math.abs(e.mo
 const sL = { v: 0 }, sR = { v: 0 };
 function makeStick(el, out) {
   let id = null; const knob = el.querySelector('.knob');
-  const mv = e => { const r = el.getBoundingClientRect(); let v = clamp((e.clientY - r.top - r.height / 2) / (r.height / 2), -1, 1); out.v = Math.abs(v) < 0.1 ? 0 : v; knob.style.transform = `translateY(${v * 34}px)`; };
+  const mv = e => { const r = el.getBoundingClientRect(); let v = clamp((e.clientY - r.top - r.height / 2) / (r.height / 2), -1, 1); out.v = Math.abs(v) < 0.1 ? 0 : v; knob.style.transform = `translateY(${v * (r.height / 2 - 24)}px)`; };
   el.addEventListener('pointerdown', e => { id = e.pointerId; el.setPointerCapture(id); mv(e); });
   el.addEventListener('pointermove', e => { if (e.pointerId === id) mv(e); });
   const end = () => { id = null; out.v = 0; knob.style.transform = ''; };
@@ -2552,7 +2565,10 @@ function fitTitle() {
 }
 if (document.fonts) document.fonts.ready.then(fitTitle);
 addEventListener('resize', fitTitle);
-addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+// squarer screens (an iPad's 4:3) get a taller field of view, so they see as much of the field side to side as a 16:9 screen
+function fitFov() { const a = innerWidth / innerHeight; camera.fov = a >= 16 / 9 ? 58 : Math.min(a < 1 ? 72 : 80, 2 * Math.atan(Math.tan(29 * Math.PI / 180) * (16 / 9) / a) * 180 / Math.PI); camera.updateProjectionMatrix(); }
+fitFov();
+addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; fitFov(); camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 $('teamName').textContent = ME; $('teamSw').style.background = QD.blue.css; document.querySelector('#hud .me').style.setProperty('--tc', QD.blue.css); document.documentElement.style.setProperty('--acc', QD.blue.css === '#f0c21a' ? '#b8900c' : QD.blue.css);
 document.querySelectorAll('.myc').forEach(e => e.textContent = me);
 document.querySelectorAll('.myC').forEach(e => { e.textContent = me; e.style.color = QD.blue.css; });
