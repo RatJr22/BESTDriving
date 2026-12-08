@@ -36,6 +36,28 @@ button:focus-visible{outline:2px solid #fff;outline-offset:1px}
 #hud .me .id b{font-size:24px;font-weight:800}
 #hud .me .sc{display:flex;flex-direction:column;align-items:center;padding:0 16px;margin:12px 0 0;border-left:2px solid var(--line)}
 #timer.low{color:#fca5a5}
+/* scoreboard polish: lit tiles, team-colour edge and glow, score pops, a LEAD badge and a draining clock bar */
+#hud .sb{position:relative;background:linear-gradient(180deg,#1a2230 0%,#10151d 55%,#0b0f15 100%);box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 20px rgba(0,0,0,.45)}
+#hud .sb::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--tc,#5b6778)}
+#hud .sb i{border-radius:3px;box-shadow:0 0 12px var(--tc,transparent),0 0 2px var(--tc,transparent)}
+#hud .n{display:inline-block;text-shadow:0 0 18px rgba(255,255,255,.16),0 2px 0 rgba(0,0,0,.5)}
+#hud .sc{position:relative}
+#hud .n.pop{animation:sbPop .55s cubic-bezier(.2,1.6,.4,1)}
+@keyframes sbPop{0%{transform:scale(1)}35%{transform:scale(1.28);color:#fde68a;text-shadow:0 0 24px rgba(253,230,138,.8)}100%{transform:scale(1)}}
+#hud .plus{position:absolute;left:50%;top:calc(100% - 10px);font:800 20px/1 Barlow,system-ui;color:#fde68a;background:#0b0f15;border:2px solid var(--tc,#fde68a);border-radius:999px;padding:4px 10px 3px;box-shadow:0 4px 12px rgba(0,0,0,.55);pointer-events:none;animation:sbRise 1.3s ease-out forwards;z-index:3;white-space:nowrap}
+#hud .plus.minus{color:#fca5a5}
+@keyframes sbRise{0%{opacity:0;transform:translate(-50%,-10px) scale(.7)}18%{opacity:1;transform:translate(-50%,4px) scale(1.08)}70%{opacity:1}100%{opacity:0;transform:translate(-50%,26px) scale(1)}}
+#hud .sb.leading::after{content:"LEAD";position:absolute;top:-11px;right:8px;background:#fde047;color:#16181d;font:800 12px/1 Barlow,system-ui;letter-spacing:.08em;padding:4px 7px 3px;border-radius:3px;box-shadow:0 2px 8px rgba(0,0,0,.45)}
+#hud .time{--tc:#e2e8f0}
+#hud .time.warn{--tc:#fbbf24}#hud .time.crit{--tc:#f87171}
+#hud .tbar{position:absolute;left:12px;right:12px;bottom:11px;height:5px;background:rgba(255,255,255,.1);border-radius:3px;overflow:hidden}
+#hud .tbar b{display:block;height:100%;width:100%;background:var(--tc);box-shadow:0 0 10px var(--tc);transition:width .3s linear,background .6s}
+#hud.live .cl{animation:sbBlink 1s step-end infinite}
+@keyframes sbBlink{50%{opacity:.25}}
+#timer.crit{animation:sbPulse 1s ease-in-out infinite}
+@keyframes sbPulse{50%{color:#fff;text-shadow:0 0 26px #f87171,0 0 8px #f87171}}
+body.glass #hud .sb::before{left:14px;right:14px;border-radius:0 0 3px 3px}
+@media (prefers-reduced-motion:reduce){#hud .n.pop,#hud .plus,#hud.live .cl,#timer.crit{animation:none}}
 #rivals{display:flex;margin-left:-2px}
 @media(max-width:1300px){#hud{transform:translateX(-50%) scale(.6)}}
 @media(max-width:1000px){#hud{transform:translateX(-50%) scale(.48)}}
@@ -217,7 +239,7 @@ body.nomini #tools,body.nomini #padPause{top:10px}
 
 <div id="hud">
   <div class="sb me"><div class="id"><b>#2308</b><span><span id="teamName">Blue</span> Team</span></div><div class="sc"><div class="n" id="score">0</div><small>Your Score</small><i id="teamSw"></i></div></div>
-  <div class="sb time"><div class="n" id="timer">03:00</div><small>Time Left</small></div>
+  <div class="sb time"><div class="n" id="timer">03<span class="cl">:</span>00</div><small>Time Left</small><div class="tbar"><b id="tFill"></b></div></div>
   <div id="rivals"></div>
 </div>
 
@@ -2388,10 +2410,16 @@ function update(dt) {
   if (TUT && state === 'play') stepTut(dt);
   // HUD
   const m = Math.floor(T / 60), sec = Math.floor(T % 60);
-  $('timer').textContent = String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0'); $('timer').className = 'n' + (T < 30 ? ' low' : '');
+  const tt = String(m).padStart(2, '0') + ':' + String(sec).padStart(2, '0');
+  if (tt !== update.tt) { update.tt = tt; $('timer').innerHTML = tt.replace(':', '<span class="cl">:</span>'); }   // the colon blinks while the clock runs
+  const tcls = 'n' + (T < 10 && state === 'play' ? ' low crit' : T < 30 ? ' low' : '');
+  if ($('timer').className !== tcls) $('timer').className = tcls;
+  $('tFill').style.width = (T / 180 * 100).toFixed(1) + '%';
+  const tTile = $('timer').parentElement; tTile.classList.toggle('warn', T < 60 && T >= 30); tTile.classList.toggle('crit', T < 30);
+  $('hud').classList.toggle('live', state === 'play');
   const sc = score().total;
   if (state === 'play' && sc > CROWD.last) cheer(Math.min(1, 0.35 + (sc - CROWD.last) / 40)); CROWD.last = sc;   // your points bring the crowd to its feet
-  if (playing && elapsed > 5) { pace = Math.max(0, sc) / (elapsed * 5); diff = lerp(diff, clamp(pace * 2, 0, 2), 1 - Math.exp(-dt / 3)); } if ($('score').textContent !== String(sc)) $('score').textContent = sc;
+  if (playing && elapsed > 5) { pace = Math.max(0, sc) / (elapsed * 5); diff = lerp(diff, clamp(pace * 2, 0, 2), 1 - Math.exp(-dt / 3)); } setScore($('score'), sc);
   if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').className = ''; }
   // camera
   const f = fwd(R.h); let want, look;
@@ -2419,7 +2447,22 @@ function endMatch() {
 }
 let mmT = 0, carryT = 0, rivT = 1;
 const RIVALS = ['red', 'yellow', 'green'];
-function renderRivals() { $('rivals').innerHTML = RIVALS.map(q => `<div class="sb"><div class="n">${rivalScore(q)}</div><small>${NM(q)} Score</small><i style="background:${QD[q].css}"></i></div>`).join(''); }
+function setScore(el, v) {   // update a score in place: it pops on a gain, and a +N (or red -N) chip drops out below its tile
+  if (el.dataset.v === String(v)) return;
+  const old = el.dataset.v == null ? v : +el.dataset.v; el.dataset.v = v; el.textContent = v;
+  if (v === old || state !== 'play') return;
+  if (v > old) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
+  const chip = document.createElement('span'); chip.className = 'plus' + (v < old ? ' minus' : ''); chip.textContent = (v > old ? '+' : '\u2212') + Math.abs(v - old);
+  el.parentElement.appendChild(chip); setTimeout(() => chip.remove(), 1300);
+}
+function renderRivals() {
+  const box = $('rivals');
+  if (!box.children.length) box.innerHTML = RIVALS.map(q => `<div class="sb" data-q="${q}" style="--tc:${QD[q].css}"><div class="n">0</div><small>${NM(q)} Score</small><i style="background:${QD[q].css}"></i></div>`).join('');
+  for (const t of box.children) setScore(t.querySelector('.n'), rivalScore(t.dataset.q));
+  const tiles = [[document.querySelector('#hud .me'), +$('score').textContent || 0], ...[...box.children].map(t => [t, +t.querySelector('.n').textContent || 0])];
+  const top = Math.max(...tiles.map(t => t[1]));
+  for (const [t, v] of tiles) t.classList.toggle('leading', top > 0 && v === top);   // LEAD badge on whoever is in front
+}
 function loop() {
   requestAnimationFrame(loop);
   const dt = Math.min(clock.getDelta(), 0.05);
@@ -2446,7 +2489,7 @@ function makeTags() {
 }
 
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
-$('teamName').textContent = ME; $('teamSw').style.background = QD.blue.css; document.documentElement.style.setProperty('--acc', QD.blue.css === '#f0c21a' ? '#b8900c' : QD.blue.css);
+$('teamName').textContent = ME; $('teamSw').style.background = QD.blue.css; document.querySelector('#hud .me').style.setProperty('--tc', QD.blue.css); document.documentElement.style.setProperty('--acc', QD.blue.css === '#f0c21a' ? '#b8900c' : QD.blue.css);
 document.querySelectorAll('.myc').forEach(e => e.textContent = me);
 document.querySelectorAll('.myC').forEach(e => { e.textContent = me; e.style.color = QD.blue.css; });
 setMode(MOBILE ? 'touch' : 'kbm');
