@@ -234,8 +234,8 @@ body.touch #prompt{bottom:258px;font-size:13px;max-width:92vw}
 #start>.card>*{width:100%;max-width:620px}
 #start .cog{top:20px;right:20px;width:56px;height:56px;max-width:none}
 #start .cog svg{width:32px;height:32px}
-#start .kicker{font-size:clamp(12px,1.6vw,16px)}
-#start>.card>h1{font-size:clamp(52px,9vw,128px);line-height:.92;margin:10px 0 6px;max-width:1200px}
+#start .kicker{font-size:clamp(13px,1.7vw,17px);text-transform:none;letter-spacing:.1em}
+#start>.card>h1{font-size:clamp(52px,9vw,128px);line-height:.95;margin:10px 0 6px;max-width:1200px;text-wrap:balance}
 #start .mbtns{margin:clamp(16px,4vh,40px) auto clamp(12px,2.5vh,22px)}
 #start .go{display:block;min-height:64px;font-size:clamp(18px,2.4vw,24px);margin:0 auto}
 #start #tutBtn{display:block;margin:12px auto 0;width:100%}
@@ -252,7 +252,7 @@ body.demo>:not(#view):not(#hud):not(#demo):not(#logoC):not(script):not(style){di
 #demo .dCap b{display:block;font:800 clamp(30px,5vw,56px)/1 "Barlow Condensed",system-ui;color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.7);letter-spacing:.01em}
 #demo .dCap span{display:block;margin-top:8px;font:600 clamp(15px,2vw,20px)/1.35 Barlow,system-ui;color:#e2e8f0;text-shadow:0 2px 8px rgba(0,0,0,.8)}
 #demo .dCap.in{animation:dIn .6s ease-out}
-#demo .dHead{position:absolute;left:50%;top:clamp(96px,15vh,130px);transform:translateX(-50%);font:800 clamp(16px,2.2vw,24px) Barlow,system-ui;letter-spacing:.16em;text-transform:uppercase;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.85);white-space:nowrap}
+#demo .dHead{position:absolute;left:50%;top:clamp(96px,15vh,130px);transform:translateX(-50%);font:800 clamp(16px,2.2vw,24px) Barlow,system-ui;letter-spacing:.1em;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.85);white-space:nowrap}
 #demo .dPress{position:absolute;left:50%;top:calc(clamp(96px,15vh,130px) + 48px);transform:translateX(-50%);font:800 clamp(26px,4.4vw,48px) "Barlow Condensed",system-ui;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:rgba(8,11,16,.55);border:2px solid rgba(255,255,255,.35);padding:10px 30px;white-space:nowrap;animation:dPulse 1.6s ease-in-out infinite}
 body.glass #demo .dPress{border-radius:14px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 @keyframes dPulse{0%,100%{opacity:1}50%{opacity:.35}}
@@ -312,23 +312,23 @@ body.glass #sTitle,body.glass #sSub{background:rgba(255,255,255,.08);border-colo
 <div id="start" class="overlay">
   <div class="card">
     <button class="cog" id="setBtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
-    <div class="kicker" id="subtitle">BEST Robotics 2026 · Byte to Bite</div>
-    <h1 id="title">BEST Robotics Game</h1>
+    <div class="kicker" id="subtitle">CultivATE • Team #2308</div>
+    <h1 id="title">BEST Robotics 2026 • Byte to Byte</h1>
     <div class="mbtns"><button class="tutb" id="howBtn">How to play</button><button class="tutb" id="rulesBtn">Rules</button><button class="tutb" id="viewBtn">View robots</button></div>
     <button class="go" id="startBtn">Press START to begin</button><button class="tutb" id="tutBtn">Quick tutorial · about 2 min</button>
     <p id="padState"></p>
   </div>
 </div>
 
-<div id="demo" aria-live="polite"><div class="dHead" id="dHead">BEST Robotics 2026 · Byte to Bite</div><div class="dPress" id="dPress">Press any button</div><div class="dCap" id="dCap"><b id="dT"></b><span id="dS"></span></div><div class="dTag">DEMO</div></div>
+<div id="demo" aria-live="polite"><div class="dHead" id="dHead">BEST Robotics 2026 • Byte to Byte</div><div class="dPress" id="dPress">Press any button</div><div class="dCap" id="dCap"><b id="dT"></b><span id="dS"></span></div><div class="dTag">DEMO</div></div>
 
 <div id="settings" class="overlay" style="display:none">
   <div class="card">
     <div class="kicker">Saved on this device</div>
     <h1 style="font-size:44px">Settings</h1>
     <div class="set">
-      <label class="srow"><span>Title<small>The name shown on the main menu</small></span><input type="text" id="sTitle" maxlength="40" placeholder="BEST Robotics Game" autocomplete="off" spellcheck="false"></label>
-      <label class="srow"><span>Subtitle<small>The small line above the title, also shown during the demo</small></span><input type="text" id="sSub" maxlength="60" placeholder="BEST Robotics 2026 · Byte to Bite" autocomplete="off" spellcheck="false"></label>
+      <label class="srow"><span>Title<small>The name on the main menu, also shown at the top of the demo</small></span><input type="text" id="sTitle" maxlength="40" placeholder="BEST Robotics 2026 • Byte to Byte" autocomplete="off" spellcheck="false"></label>
+      <label class="srow"><span>Subtitle<small>The small line above the title</small></span><input type="text" id="sSub" maxlength="60" placeholder="CultivATE • Team #2308" autocomplete="off" spellcheck="false"></label>
       <label class="srow"><span>Sound volume<small>Beeps, buzzers and the crowd</small></span><input type="range" id="sVol" min="0" max="100" step="5"><output id="sVolO">100%</output></label>
       <label class="srow"><span>Crowd noise<small>The roar from the stands when points go up</small></span><input type="checkbox" id="sCrowd"></label>
       <label class="srow"><span>Controller rumble<small>Vibration on fouls and big scores</small></span><input type="checkbox" id="sRumble"></label>
@@ -2179,8 +2179,9 @@ function applySettings() {
   $('sVolO').textContent = SET.vol + '%';
   document.body.classList.toggle('glass', SET.ui === 'glass');
   applyBg(SET.bg);
-  $('title').textContent = (SET.title || '').trim() || 'BEST Robotics Game';
-  $('subtitle').textContent = $('dHead').textContent = (SET.sub || '').trim() || 'BEST Robotics 2026 · Byte to Bite';
+  $('title').dataset.t = $('dHead').textContent = (SET.title || '').trim() || 'BEST Robotics 2026 • Byte to Byte';
+  $('subtitle').textContent = (SET.sub || '').trim() || 'CultivATE • Team #2308';
+  fitTitle();
 }
 function setOpen() { return $('settings').style.display === 'flex'; }
 function openSettings() {
@@ -2532,6 +2533,25 @@ function makeTags() {
   for (const q of ['red', 'yellow', 'green']) TAGS[q] = nameTag(`${NM(q)} team`, QD[q].css, BOTS[q].g);
 }
 
+// the menu title sits on one line, shrinking to fit; when that would make it too small it splits into two lines (at a • or the middle space) and fits those
+function fitTitle() {
+  const h = $('title'), t = h.dataset.t || h.textContent;
+  h.textContent = t; h.style.fontSize = ''; h.style.whiteSpace = 'pre';
+  if (!h.clientWidth) return;
+  const max = parseFloat(getComputedStyle(h).fontSize), have = h.clientWidth;
+  const fit = () => Math.min(max, max * have / h.scrollWidth * 0.97);
+  let f = fit();
+  if (f < 48 && t.includes(' ')) {
+    const dot = t.indexOf(' • ');   // split at the bullet and leave the bullet out
+    let a, b;
+    if (dot > 0) { a = t.slice(0, dot); b = t.slice(dot + 3); }
+    else { const sp = [...t].map((c, i) => c === ' ' ? i : -1).filter(i => i > 0), cut = sp.reduce((x, y) => Math.abs(y - t.length / 2) < Math.abs(x - t.length / 2) ? y : x); a = t.slice(0, cut); b = t.slice(cut); }
+    h.textContent = a.trim() + '\n' + b.trim(); f = fit();
+  }
+  h.style.fontSize = Math.max(f, 24) + 'px';
+}
+if (document.fonts) document.fonts.ready.then(fitTitle);
+addEventListener('resize', fitTitle);
 addEventListener('resize', () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
 $('teamName').textContent = ME; $('teamSw').style.background = QD.blue.css; document.querySelector('#hud .me').style.setProperty('--tc', QD.blue.css); document.documentElement.style.setProperty('--acc', QD.blue.css === '#f0c21a' ? '#b8900c' : QD.blue.css);
 document.querySelectorAll('.myc').forEach(e => e.textContent = me);
@@ -2542,7 +2562,7 @@ camPos.set(220, 150, -230); camLook.set(60, 0, -60);
 let idleAt = performance.now();
 function poke() { idleAt = performance.now(); if (state === 'demo') endDemo(); }
 const DEMO_SC = [
-  { d: 8, cam: 'orbit', t: 'CultivATE · Team #2308', s: 'Four robots share one kitchen. You have three minutes to score the most points.' },
+  { d: 8, cam: 'orbit', t: null, s: 'Four robots share one kitchen. You have three minutes to score the most points.' },
   { d: 9, cam: 'me', t: 'Drive your robot', s: 'Tank drive: each stick runs one side of the robot. Swing the arm and close the claw to grab plates.' },
   { d: 9, cam: 'bot', i: 0, t: 'Gather ingredients', s: 'Open the fridge and breadbox, turn the valve and pick from the garden to collect food.' },
   { d: 9, cam: 'bot', i: 1, t: 'Build a meal', s: 'Stack ingredients on a plate. A complete meal with a drink scores far more than loose food.' },
@@ -2564,7 +2584,7 @@ function stepDemo(dt) {
   DEMO.t += dt; elapsed += dt; T = Math.max(0, 180 - (elapsed % 180));
   let t = DEMO.t % DEMO_LEN, i = 0; while (t > DEMO_SC[i].d) { t -= DEMO_SC[i].d; i++; }
   const sc = DEMO_SC[i];
-  if (i !== DEMO.sc) { DEMO.sc = i; $('dT').textContent = sc.t; $('dS').textContent = sc.s; const c = $('dCap'); c.classList.remove('in'); void c.offsetWidth; c.classList.add('in'); }
+  if (i !== DEMO.sc) { DEMO.sc = i; $('dT').textContent = sc.t || $('subtitle').textContent; $('dS').textContent = sc.s; const c = $('dCap'); c.classList.remove('in'); void c.offsetWidth; c.classList.add('in'); }
   // Chef D.A.V.E. drives a lap of its kitchen, swinging the arm
   const w = DEMO_WP[DEMO.wp]; if (driveTo(R, w.x, w.z, dt, 30, true)) DEMO.wp = (DEMO.wp + 1) % DEMO_WP.length;
   R.armT = 0.9 + 0.6 * Math.sin(DEMO.t * 0.9); R.clawOpenT = Math.sin(DEMO.t * 0.9) > 0;
