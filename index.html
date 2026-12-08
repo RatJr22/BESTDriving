@@ -228,6 +228,18 @@ body.touch #toast{top:70px}
 body.touch #prompt{bottom:258px;font-size:13px;max-width:92vw}
 @media(min-width:700px){body.touch #hud{top:10px;bottom:auto;transform-origin:top center}body.touch #prompt{bottom:180px}body.touch #mini{width:150px;height:150px}body.touch #tools{top:164px;width:150px;flex-direction:row}body.touch #tools button{margin:0 0 0 -2px}}
 @media (prefers-reduced-motion:reduce){#toast,.cog svg{transition:none}}
+/* full-screen main menu */
+#start{padding:0}
+#start>.card{max-width:none;width:100%;min-height:100%;margin:0;border:0;border-radius:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:72px 24px 40px;background:radial-gradient(ellipse at 50% 30%,color-mix(in srgb,var(--acc) 18%,var(--tile)) 0%,var(--tile) 62%)}
+#start>.card>*{width:100%;max-width:620px}
+#start .cog{top:20px;right:20px;width:56px;height:56px;max-width:none}
+#start .cog svg{width:32px;height:32px}
+#start .kicker{font-size:clamp(12px,1.6vw,16px)}
+#start>.card>h1{font-size:clamp(52px,9vw,128px);line-height:.92;margin:10px 0 6px;max-width:1200px}
+#start .mbtns{margin:clamp(16px,4vh,40px) auto clamp(12px,2.5vh,22px)}
+#start .go{display:block;min-height:64px;font-size:clamp(18px,2.4vw,24px);margin:0 auto}
+#start #tutBtn{display:block;margin:12px auto 0;width:100%}
+body.glass #start>.card{border-radius:0;background:rgba(16,21,29,.38)}
 /* minimap turned off in Settings: the corner buttons / pause hint move up into its place */
 body.nomini #tools,body.nomini #padPause{top:10px}
 </style>
@@ -282,11 +294,10 @@ body.nomini #tools,body.nomini #padPause{top:10px}
   <div class="card">
     <button class="cog" id="setBtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
     <div class="kicker">BEST Robotics 2026 · Byte to Bite</div>
-    <h1>CHEF D.A.V.E.</h1>
+    <h1>BEST Robotics Game</h1>
     <div class="mbtns"><button class="tutb" id="howBtn">How to play</button><button class="tutb" id="rulesBtn">Rules</button><button class="tutb" id="viewBtn">View robots</button></div>
     <button class="go" id="startBtn">Press START to begin</button><button class="tutb" id="tutBtn">Quick tutorial · about 2 min</button>
     <p id="padState"></p>
-    <p class="note" id="bestLine"></p>
   </div>
 </div>
 
@@ -2057,7 +2068,6 @@ function menuPad(dt) {
   }
 }
 let best = 0; try { best = +localStorage.getItem('b2b-best') || 0; } catch (e) {}
-if (best) $('bestLine').textContent = 'Your best on this device: ' + best + ' points';
 function startMatch() {
   if (state !== 'menu') return;
   try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {}
@@ -2162,7 +2172,7 @@ $('sStrip').onchange = e => { SET.strip = e.target.checked; applySettings(); };
 $('sUi').onchange = e => { SET.ui = e.target.value; applySettings(); };
 $('sRoles').onchange = e => { SET.roles = e.target.checked; applySettings(); if (state !== 'menu') applyRoles(SET.roles); };   // from the pause menu it takes effect straight away
 $('sBg').onchange = e => { SET.bg = e.target.value; applySettings(); };
-$('sReset').onclick = () => { try { localStorage.removeItem('b2b-best'); } catch (e) {} best = 0; $('bestLine').textContent = ''; $('sBest').textContent = 'None saved yet'; $('sReset').disabled = true; $('sReset').textContent = 'Cleared'; };
+$('sReset').onclick = () => { try { localStorage.removeItem('b2b-best'); } catch (e) {} best = 0; $('sBest').textContent = 'None saved yet'; $('sReset').disabled = true; $('sReset').textContent = 'Cleared'; };
 applySettings();
 
 /* ---------------- Minimap ---------------- */
@@ -2436,8 +2446,8 @@ function endMatch() {
   state = 'end'; auto = null; penT = 0; $('banner').style.display = 'none'; $('pen').style.display = 'none'; $('toast').className = '';
   const r = score();
   $('endScore').textContent = r.total + ' pts';
-  let isBest = false; try { if (r.total > best) { localStorage.setItem('b2b-best', r.total); isBest = best > 0; } } catch (e) {}
-  $('endSub').textContent = (isBest ? 'New personal best! ' : '') + 'Other teams: ' + RIVALS.map(q => `${NM(q)} ${score(q).total}`).join(' · ') + '. Seeding rank uses your average match score, so consistency wins.';
+  try { if (r.total > best) { localStorage.setItem('b2b-best', r.total); best = r.total; } } catch (e) {}
+  $('endSub').textContent = 'Other teams: ' + RIVALS.map(q => `${NM(q)} ${score(q).total}`).join(' · ') + '. Seeding rank uses your average match score, so consistency wins.';
   const tb = $('endRows'); tb.innerHTML = '';
   if (!r.rows.length) { const tr = document.createElement('tr'); tr.innerHTML = '<td>No scoring tasks completed</td><td></td><td class="r">0</td>'; tb.appendChild(tr); }
   for (const [l, n, p] of r.rows) { const tr = document.createElement('tr'); [l, n, p].forEach((v, i) => { const td = document.createElement('td'); td.textContent = v; if (i) td.className = 'r'; tr.appendChild(td); }); tb.appendChild(tr); }
