@@ -242,6 +242,24 @@ body.touch #prompt{bottom:258px;font-size:13px;max-width:92vw}
 body.glass #start>.card{border-radius:0;background:rgba(16,21,29,.38)}
 /* minimap turned off in Settings: the corner buttons / pause hint move up into its place */
 body.nomini #tools,body.nomini #padPause{top:10px}
+/* idle demo reel */
+#demo{position:fixed;inset:0;z-index:19;pointer-events:none;display:none;background:linear-gradient(180deg,transparent 55%,rgba(8,11,16,.78))}
+body.demo #demo{display:block}
+body.demo>:not(#view):not(#hud):not(#demo):not(#logoC):not(script):not(style){display:none!important}
+#demo .dTag{position:absolute;left:24px;bottom:24px;font:800 14px Barlow,system-ui;letter-spacing:.2em;color:#fff;background:#dc2626;padding:5px 10px 5px 26px}
+#demo .dTag::before{content:"";position:absolute;left:10px;top:50%;width:8px;height:8px;margin-top:-4px;border-radius:50%;background:#fff;animation:dBlink 1s steps(2) infinite}
+#demo .dCap{position:absolute;left:50%;bottom:clamp(70px,13vh,120px);transform:translateX(-50%);width:min(1000px,92vw);text-align:center}
+#demo .dCap b{display:block;font:800 clamp(30px,5vw,56px)/1 "Barlow Condensed",system-ui;color:#fff;text-shadow:0 3px 14px rgba(0,0,0,.7);text-transform:uppercase;letter-spacing:.02em}
+#demo .dCap span{display:block;margin-top:8px;font:600 clamp(15px,2vw,20px)/1.35 Barlow,system-ui;color:#e2e8f0;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+#demo .dCap.in{animation:dIn .6s ease-out}
+#demo .dPress{position:absolute;left:50%;top:clamp(110px,19vh,170px);transform:translateX(-50%);font:800 clamp(26px,4.4vw,48px) "Barlow Condensed",system-ui;letter-spacing:.08em;text-transform:uppercase;color:#fff;background:rgba(8,11,16,.55);border:2px solid rgba(255,255,255,.35);padding:10px 30px;white-space:nowrap;animation:dPulse 1.6s ease-in-out infinite}
+body.glass #demo .dPress{border-radius:14px;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+@keyframes dPulse{0%,100%{opacity:1}50%{opacity:.35}}
+@keyframes dBlink{50%{opacity:0}}
+@keyframes dIn{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
+@media (prefers-reduced-motion:reduce){#demo .dPress,#demo .dTag::before,#demo .dCap.in{animation:none}}
+#sTitle{font:600 14px Barlow,system-ui;color:var(--ink);background:var(--tile);border:2px solid var(--line);padding:6px 8px;min-height:36px;width:min(220px,42vw)}
+body.glass #sTitle{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22);border-radius:10px}
 </style>
 </head>
 <body>
@@ -294,18 +312,21 @@ body.nomini #tools,body.nomini #padPause{top:10px}
   <div class="card">
     <button class="cog" id="setBtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
     <div class="kicker">BEST Robotics 2026 · Byte to Bite</div>
-    <h1>BEST Robotics Game</h1>
+    <h1 id="title">BEST Robotics Game</h1>
     <div class="mbtns"><button class="tutb" id="howBtn">How to play</button><button class="tutb" id="rulesBtn">Rules</button><button class="tutb" id="viewBtn">View robots</button></div>
     <button class="go" id="startBtn">Press START to begin</button><button class="tutb" id="tutBtn">Quick tutorial · about 2 min</button>
     <p id="padState"></p>
   </div>
 </div>
 
+<div id="demo" aria-live="polite"><div class="dPress" id="dPress">Press any button</div><div class="dCap" id="dCap"><b id="dT"></b><span id="dS"></span></div><div class="dTag">DEMO</div></div>
+
 <div id="settings" class="overlay" style="display:none">
   <div class="card">
     <div class="kicker">Saved on this device</div>
     <h1 style="font-size:44px">Settings</h1>
     <div class="set">
+      <label class="srow"><span>Title<small>The name shown on the main menu</small></span><input type="text" id="sTitle" maxlength="40" placeholder="BEST Robotics Game" autocomplete="off" spellcheck="false"></label>
       <label class="srow"><span>Sound volume<small>Beeps, buzzers and the crowd</small></span><input type="range" id="sVol" min="0" max="100" step="5"><output id="sVolO">100%</output></label>
       <label class="srow"><span>Crowd noise<small>The roar from the stands when points go up</small></span><input type="checkbox" id="sCrowd"></label>
       <label class="srow"><span>Controller rumble<small>Vibration on fouls and big scores</small></span><input type="checkbox" id="sRumble"></label>
@@ -1840,6 +1861,7 @@ function pollPad() {
   const press = (k, pr) => { if (pr && !pad.prev[k]) edge[k] = true; if (!!pad.prev[k] !== pr) keys[k] = pr; pad.prev[k] = pr; };
   let active = Math.abs(pad.l) > 0.3 || Math.abs(pad.r) > 0.3;
   for (const k in M) { const b = gp.buttons[M[k]]; const pr = !!b && (b.pressed || b.value > 0.3); if (pr) active = true; press(k, pr); }
+  if (active) poke();
   if (active && inputMode !== 'pad') setMode('pad');
   if (raw && raw.lta != null) {   // triggers reported as axes (-1 released … 1 pressed)
     const lt = ((ax[raw.lta] || -1) + 1) / 2, rt = ((ax[raw.rta] || -1) + 1) / 2;
@@ -1879,6 +1901,8 @@ function setPadText(t, ok) { $('padLine').textContent = t; $('padLine').classNam
 const KB = {};   // keyboard driving keys held
 const KMAP = { KeyE: 'A', Space: 'A', Enter: 'START', KeyG: 'X', KeyB: 'B', KeyT: 'Y', KeyQ: 'LB', KeyZ: 'LT', KeyR: 'RB', KeyF: 'RT', KeyC: 'BACK', Escape: 'START', KeyP: 'START', ShiftLeft: 'LS', ShiftRight: 'RS' };
 addEventListener('keydown', e => {
+  poke();
+  if (e.target && e.target.type === 'text') { if (e.key === 'Enter' || e.key === 'Escape') e.target.blur(); return; }   // typing the title: letters are text, not game buttons
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
   setMode('kbm'); KB[e.code] = true;
   const v = KMAP[e.code]; if (v) { if (!e.repeat) edge[v] = true; keys[v] = true; }
@@ -1888,7 +1912,9 @@ addEventListener('blur', () => { for (const k in KB) KB[k] = false; for (const k
 renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
 renderer.domElement.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') { setMode('kbm'); if (e.button === 0) edge.LT = true; if (e.button === 2) edge.LB = true; } });
 renderer.domElement.addEventListener('wheel', e => { e.preventDefault(); setMode('kbm'); if (state === 'play' && !glide) R.armT = clamp(R.armT - e.deltaY * 0.0025, -0.32, Math.PI + 0.32); }, { passive: false });
-addEventListener('pointerdown', e => { if (e.pointerType === 'touch') setMode('touch'); }, true);
+addEventListener('pointerdown', e => { if (e.pointerType === 'touch') setMode('touch'); poke(); }, true);
+addEventListener('pointermove', () => { if (state !== 'demo') idleAt = performance.now(); }, true);
+addEventListener('wheel', () => poke(), { capture: true, passive: true });
 addEventListener('mousemove', e => { if (inputMode === 'touch' && (Math.abs(e.movementX) + Math.abs(e.movementY)) > 2) setMode('kbm'); });
 const sL = { v: 0 }, sR = { v: 0 };
 function makeStick(el, out) {
@@ -2141,7 +2167,7 @@ $('tutMenu').onclick = () => location.reload();
 $('tutPlay').onclick = () => { try { sessionStorage.setItem('b2b-auto', '1'); } catch (e) {} location.reload(); };
 
 /* ---------------- Settings: the cog on the start screen, saved on this device ---------------- */
-const SET = Object.assign({ vol: 100, crowd: true, rumble: true, cam: 1, gfx: 'high', mini: true, strip: true, ui: 'solid', bg: 'arena', roles: true }, (() => { try { return JSON.parse(localStorage.getItem('b2b-settings')) || {}; } catch (e) { return {}; } })());
+const SET = Object.assign({ vol: 100, crowd: true, rumble: true, cam: 1, gfx: 'high', mini: true, strip: true, ui: 'solid', bg: 'arena', roles: true, title: '' }, (() => { try { return JSON.parse(localStorage.getItem('b2b-settings')) || {}; } catch (e) { return {}; } })());
 function applySettings() {
   try { localStorage.setItem('b2b-settings', JSON.stringify(SET)); } catch (e) {}
   renderer.setPixelRatio(SET.gfx === 'low' ? 1 : Math.min(devicePixelRatio, MOBILE ? 1.5 : 2)); renderer.setSize(innerWidth, innerHeight);
@@ -2151,10 +2177,11 @@ function applySettings() {
   $('sVolO').textContent = SET.vol + '%';
   document.body.classList.toggle('glass', SET.ui === 'glass');
   applyBg(SET.bg);
+  $('title').textContent = (SET.title || '').trim() || 'BEST Robotics Game';
 }
 function setOpen() { return $('settings').style.display === 'flex'; }
 function openSettings() {
-  $('sVol').value = SET.vol; $('sCrowd').checked = SET.crowd; $('sRumble').checked = SET.rumble; $('sCam').value = SET.cam; $('sGfx').value = SET.gfx; $('sMini').checked = SET.mini; $('sStrip').checked = SET.strip; $('sUi').value = SET.ui; $('sBg').value = SET.bg; $('sRoles').checked = SET.roles !== false;
+  $('sVol').value = SET.vol; $('sCrowd').checked = SET.crowd; $('sRumble').checked = SET.rumble; $('sCam').value = SET.cam; $('sGfx').value = SET.gfx; $('sMini').checked = SET.mini; $('sStrip').checked = SET.strip; $('sUi').value = SET.ui; $('sBg').value = SET.bg; $('sRoles').checked = SET.roles !== false; $('sTitle').value = SET.title || '';
   $('sBest').textContent = best ? best + ' points' : 'None saved yet'; $('sReset').disabled = !best; $('sReset').textContent = 'Reset';
   $('settings').style.display = 'flex'; $('setClose').focus();
   for (const k in edge) edge[k] = false;   // the key that opened the menu must not also start the match
@@ -2172,6 +2199,7 @@ $('sStrip').onchange = e => { SET.strip = e.target.checked; applySettings(); };
 $('sUi').onchange = e => { SET.ui = e.target.value; applySettings(); };
 $('sRoles').onchange = e => { SET.roles = e.target.checked; applySettings(); if (state !== 'menu') applyRoles(SET.roles); };   // from the pause menu it takes effect straight away
 $('sBg').onchange = e => { SET.bg = e.target.value; applySettings(); };
+$('sTitle').oninput = e => { SET.title = e.target.value; applySettings(); };
 $('sReset').onclick = () => { try { localStorage.removeItem('b2b-best'); } catch (e) {} best = 0; $('sBest').textContent = 'None saved yet'; $('sReset').disabled = true; $('sReset').textContent = 'Cleared'; };
 applySettings();
 
@@ -2324,7 +2352,8 @@ function physStep(dt) {
 let elapsed = 0, physAcc = 0, camOverride = null;
 function update(dt) {
   pollPad();
-  menuPad(dt);
+  if (state === 'demo') stepDemo(dt); else menuPad(dt);
+  if (state === 'menu' && performance.now() - idleAt > 60000 && topOverlay() === $('start')) startDemo();   // a full minute untouched on the main menu
   if (state === 'menu') { if (setOpen()) { if (edge.START || edge.B) closeSettings(); } else if (infoOpen()) { if (edge.START || edge.B) closeInfo(); } else if (robotsOpen()) { if (edge.START || edge.B) closeRobots(); } else if (edge.START || edge.A) startMatch(); }
   else if (state === 'end') { if (edge.START || edge.A) location.reload(); }
   else if (state === 'pause') {
@@ -2377,7 +2406,7 @@ function update(dt) {
   if (!txt && playing && !auto && robot.plate && R.arm < 0.25) txt = btn('LB') + 'Open the claw to release the plate here';
   if (!txt && playing && !auto && inAutoZone() && robot.plate && classify(robot.plate.stack)) txt = btn('Y') + 'Run autonomous: deliver this meal to a dining table (+50)';
   if (txt !== lastTxt) { lastTxt = txt; $('prompt').innerHTML = txt; $('prompt').style.display = txt ? 'block' : 'none'; $('prompt').className = 'panel' + (promptCur && promptCur.off ? ' off' : ''); }
-  if (playing && !TUT) for (const b of Object.values(BOTS)) { b.px = b.x; b.pz = b.z; stepBot(b, dt, elapsed); }
+  if ((playing || state === 'demo') && !TUT) for (const b of Object.values(BOTS)) { b.px = b.x; b.pz = b.z; stepBot(b, dt, elapsed); }
   if (playing && !TUT) botPushFouls(dt);
   if (playing && !auto && penT <= 0) pushBots(dt);
   // robot visuals
@@ -2438,6 +2467,7 @@ function update(dt) {
   else if (camMode === 1) { want = new THREE.Vector3(162, 62, -78); look = new THREE.Vector3(R.x, 8, R.z); }
   else { want = new THREE.Vector3(R.x * 0.3, 360, R.z * 0.3 + 150); look = new THREE.Vector3(R.x * 0.3, 0, R.z * 0.3); }
   PEOPLE[0].g.visible = camMode !== 1;
+  if (state === 'demo' && DEMO.want) { want = DEMO.want; look = DEMO.look; }
   if (camOverride) { want = new THREE.Vector3(R.x + camOverride[0], camOverride[1], R.z + camOverride[2]); look = new THREE.Vector3(R.x, 7, R.z); }
   const k = 1 - Math.exp(-dt * (camMode === 1 ? 8 : 4.5));
   camPos.lerp(want, k); camLook.lerp(look, k); camera.position.copy(camPos); camera.lookAt(camLook);
@@ -2504,11 +2534,50 @@ document.querySelectorAll('.myc').forEach(e => e.textContent = me);
 document.querySelectorAll('.myC').forEach(e => { e.textContent = me; e.style.color = QD.blue.css; });
 setMode(MOBILE ? 'touch' : 'kbm');
 camPos.set(220, 150, -230); camLook.set(60, 0, -60);
+/* ---------------- Idle demo: after a minute on the main menu the game plays itself, with captions, until any button is pressed ---------------- */
+let idleAt = performance.now();
+function poke() { idleAt = performance.now(); if (state === 'demo') endDemo(); }
+const DEMO_SC = [
+  { d: 8, cam: 'orbit', t: 'BEST Robotics 2026 · Byte to Bite', s: 'Four robots share one kitchen. You have three minutes to score the most points.' },
+  { d: 9, cam: 'me', t: 'Drive your robot', s: 'Tank drive: each stick runs one side of the robot. Swing the arm and close the claw to grab plates.' },
+  { d: 9, cam: 'bot', i: 0, t: 'Gather ingredients', s: 'Open the fridge and breadbox, turn the valve and pick from the garden to collect food.' },
+  { d: 9, cam: 'bot', i: 1, t: 'Build a meal', s: 'Stack ingredients on a plate. A complete meal with a drink scores far more than loose food.' },
+  { d: 9, cam: 'bot', i: 2, t: 'Deliver and score', s: 'Serve meals on dining tables, warming shelves and the balance buffet. Keep the buffet level!' },
+  { d: 8, cam: 'top', t: 'Go autonomous', s: 'Line up at your dining entrance with a meal and let the robot deliver it hands-free for +50.' },
+];
+const DEMO_LEN = DEMO_SC.reduce((a, s) => a + s.d, 0) * 2;   // two loops of the reel, then back to the menu
+const DEMO_WP = [{ x: 96, z: -30 }, { x: 70, z: -50 }, { x: 44, z: -52 }, { x: 24, z: -50 }, { x: 40, z: -66 }, { x: 80, z: -62 }];
+const DEMO = { t: 0, sc: -1, wp: 0, want: null, look: null };
+function startDemo() {
+  state = 'demo'; DEMO.t = 0; DEMO.sc = -1; DEMO.wp = 0;
+  applyRoles(SET.roles !== false);
+  $('start').style.display = 'none'; document.body.classList.add('demo');
+  $('dPress').textContent = inputMode === 'touch' ? 'Press anywhere' : 'Press any button';
+}
+function endDemo() { if (endDemo.done) return; endDemo.done = 1; location.reload(); }   // a fresh field and the main menu
+function stepDemo(dt) {
+  if (Object.values(edge).some(Boolean)) return endDemo();
+  DEMO.t += dt; elapsed += dt; T = Math.max(0, 180 - (elapsed % 180));
+  if (DEMO.t > DEMO_LEN) return endDemo();
+  let t = DEMO.t % (DEMO_LEN / 2), i = 0; while (t > DEMO_SC[i].d) { t -= DEMO_SC[i].d; i++; }
+  const sc = DEMO_SC[i];
+  if (i !== DEMO.sc) { DEMO.sc = i; $('dT').textContent = sc.t; $('dS').textContent = sc.s; const c = $('dCap'); c.classList.remove('in'); void c.offsetWidth; c.classList.add('in'); }
+  // Chef D.A.V.E. drives a lap of its kitchen, swinging the arm
+  const w = DEMO_WP[DEMO.wp]; if (driveTo(R, w.x, w.z, dt, 30, true)) DEMO.wp = (DEMO.wp + 1) % DEMO_WP.length;
+  R.armT = 0.9 + 0.6 * Math.sin(DEMO.t * 0.9); R.clawOpenT = Math.sin(DEMO.t * 0.9) > 0;
+  const far = camera.aspect < 1 ? 1.5 : 1;
+  if (sc.cam === 'orbit') { const a = DEMO.t * 0.12; DEMO.want = new THREE.Vector3(Math.cos(a) * 240 * far, 150 * far, Math.sin(a) * 240 * far); DEMO.look = new THREE.Vector3(0, 0, 0); }
+  else if (sc.cam === 'top') { DEMO.want = new THREE.Vector3(0, 330 * far, 160 * far); DEMO.look = new THREE.Vector3(0, 0, 0); }
+  else {
+    const b = sc.cam === 'me' ? R : Object.values(BOTS)[sc.i % Object.keys(BOTS).length], f = fwd(b.h);
+    DEMO.want = new THREE.Vector3(b.x - f.x * 70 * far + 20, 52 * far, b.z - f.z * 70 * far + 20); DEMO.look = new THREE.Vector3(b.x, 8, b.z);
+  }
+}
 window.__game = {
   sim: n => { for (let i = 0; i < n; i++) update(0.05); }, go: () => { state = 'play'; $('start').style.display = 'none'; $('banner').style.display = 'none'; },
   tp: teleport, cam: (x, y, z) => { camOverride = [x, y, z]; }, press: k => { edge[k] = true; keys[k] = true; setTimeout(() => keys[k] = false, 60); }, hold: (k, v) => keys[k] = v,
   qca, elapsed: () => elapsed, BOTS, COL, R, robot, S, score, PLATES, CUPS, PIECES, BUFFET, TABLES, zoneOf, countIn, vineFruit, world,
-  state: () => state, setT: v => T = v, plan, findTarget, startAuto
+  state: () => state, setT: v => T = v, startDemo, idle: v => idleAt = performance.now() - v * 1000, plan, findTarget, startAuto
 };
 try { if (sessionStorage.getItem('b2b-auto')) { sessionStorage.removeItem('b2b-auto'); startMatch(); } } catch (e) {}   // "Play a match" from the tutorial
 loop();
