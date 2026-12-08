@@ -259,8 +259,8 @@ body.glass #demo .dPress{border-radius:14px;-webkit-backdrop-filter:blur(8px);ba
 @keyframes dBlink{50%{opacity:0}}
 @keyframes dIn{from{opacity:0;transform:translate(-50%,14px)}to{opacity:1;transform:translate(-50%,0)}}
 @media (prefers-reduced-motion:reduce){#demo .dPress,#demo .dTag::before,#demo .dCap.in{animation:none}}
-#sTitle{font:600 14px Barlow,system-ui;color:var(--ink);background:var(--tile);border:2px solid var(--line);padding:6px 8px;min-height:36px;width:min(220px,42vw)}
-body.glass #sTitle{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22);border-radius:10px}
+#sTitle,#sSub{font:600 14px Barlow,system-ui;color:var(--ink);background:var(--tile);border:2px solid var(--line);padding:6px 8px;min-height:36px;width:min(220px,42vw)}
+body.glass #sTitle,body.glass #sSub{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22);border-radius:10px}
 </style>
 </head>
 <body>
@@ -312,7 +312,7 @@ body.glass #sTitle{background:rgba(255,255,255,.08);border-color:rgba(255,255,25
 <div id="start" class="overlay">
   <div class="card">
     <button class="cog" id="setBtn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
-    <div class="kicker">BEST Robotics 2026 · Byte to Bite</div>
+    <div class="kicker" id="subtitle">BEST Robotics 2026 · Byte to Bite</div>
     <h1 id="title">BEST Robotics Game</h1>
     <div class="mbtns"><button class="tutb" id="howBtn">How to play</button><button class="tutb" id="rulesBtn">Rules</button><button class="tutb" id="viewBtn">View robots</button></div>
     <button class="go" id="startBtn">Press START to begin</button><button class="tutb" id="tutBtn">Quick tutorial · about 2 min</button>
@@ -320,7 +320,7 @@ body.glass #sTitle{background:rgba(255,255,255,.08);border-color:rgba(255,255,25
   </div>
 </div>
 
-<div id="demo" aria-live="polite"><div class="dHead">BEST Robotics 2026 · Byte to Bite</div><div class="dPress" id="dPress">Press any button</div><div class="dCap" id="dCap"><b id="dT"></b><span id="dS"></span></div><div class="dTag">DEMO</div></div>
+<div id="demo" aria-live="polite"><div class="dHead" id="dHead">BEST Robotics 2026 · Byte to Bite</div><div class="dPress" id="dPress">Press any button</div><div class="dCap" id="dCap"><b id="dT"></b><span id="dS"></span></div><div class="dTag">DEMO</div></div>
 
 <div id="settings" class="overlay" style="display:none">
   <div class="card">
@@ -328,6 +328,7 @@ body.glass #sTitle{background:rgba(255,255,255,.08);border-color:rgba(255,255,25
     <h1 style="font-size:44px">Settings</h1>
     <div class="set">
       <label class="srow"><span>Title<small>The name shown on the main menu</small></span><input type="text" id="sTitle" maxlength="40" placeholder="BEST Robotics Game" autocomplete="off" spellcheck="false"></label>
+      <label class="srow"><span>Subtitle<small>The small line above the title, also shown during the demo</small></span><input type="text" id="sSub" maxlength="60" placeholder="BEST Robotics 2026 · Byte to Bite" autocomplete="off" spellcheck="false"></label>
       <label class="srow"><span>Sound volume<small>Beeps, buzzers and the crowd</small></span><input type="range" id="sVol" min="0" max="100" step="5"><output id="sVolO">100%</output></label>
       <label class="srow"><span>Crowd noise<small>The roar from the stands when points go up</small></span><input type="checkbox" id="sCrowd"></label>
       <label class="srow"><span>Controller rumble<small>Vibration on fouls and big scores</small></span><input type="checkbox" id="sRumble"></label>
@@ -2168,7 +2169,7 @@ $('tutMenu').onclick = () => location.reload();
 $('tutPlay').onclick = () => { try { sessionStorage.setItem('b2b-auto', '1'); } catch (e) {} location.reload(); };
 
 /* ---------------- Settings: the cog on the start screen, saved on this device ---------------- */
-const SET = Object.assign({ vol: 100, crowd: true, rumble: true, cam: 1, gfx: 'high', mini: true, strip: true, ui: 'solid', bg: 'arena', roles: true, title: '' }, (() => { try { return JSON.parse(localStorage.getItem('b2b-settings')) || {}; } catch (e) { return {}; } })());
+const SET = Object.assign({ vol: 100, crowd: true, rumble: true, cam: 1, gfx: 'high', mini: true, strip: true, ui: 'solid', bg: 'arena', roles: true, title: '', sub: '' }, (() => { try { return JSON.parse(localStorage.getItem('b2b-settings')) || {}; } catch (e) { return {}; } })());
 function applySettings() {
   try { localStorage.setItem('b2b-settings', JSON.stringify(SET)); } catch (e) {}
   renderer.setPixelRatio(SET.gfx === 'low' ? 1 : Math.min(devicePixelRatio, MOBILE ? 1.5 : 2)); renderer.setSize(innerWidth, innerHeight);
@@ -2179,10 +2180,11 @@ function applySettings() {
   document.body.classList.toggle('glass', SET.ui === 'glass');
   applyBg(SET.bg);
   $('title').textContent = (SET.title || '').trim() || 'BEST Robotics Game';
+  $('subtitle').textContent = $('dHead').textContent = (SET.sub || '').trim() || 'BEST Robotics 2026 · Byte to Bite';
 }
 function setOpen() { return $('settings').style.display === 'flex'; }
 function openSettings() {
-  $('sVol').value = SET.vol; $('sCrowd').checked = SET.crowd; $('sRumble').checked = SET.rumble; $('sCam').value = SET.cam; $('sGfx').value = SET.gfx; $('sMini').checked = SET.mini; $('sStrip').checked = SET.strip; $('sUi').value = SET.ui; $('sBg').value = SET.bg; $('sRoles').checked = SET.roles !== false; $('sTitle').value = SET.title || '';
+  $('sVol').value = SET.vol; $('sCrowd').checked = SET.crowd; $('sRumble').checked = SET.rumble; $('sCam').value = SET.cam; $('sGfx').value = SET.gfx; $('sMini').checked = SET.mini; $('sStrip').checked = SET.strip; $('sUi').value = SET.ui; $('sBg').value = SET.bg; $('sRoles').checked = SET.roles !== false; $('sTitle').value = SET.title || ''; $('sSub').value = SET.sub || '';
   $('sBest').textContent = best ? best + ' points' : 'None saved yet'; $('sReset').disabled = !best; $('sReset').textContent = 'Reset';
   $('settings').style.display = 'flex'; $('setClose').focus();
   for (const k in edge) edge[k] = false;   // the key that opened the menu must not also start the match
@@ -2201,6 +2203,7 @@ $('sUi').onchange = e => { SET.ui = e.target.value; applySettings(); };
 $('sRoles').onchange = e => { SET.roles = e.target.checked; applySettings(); if (state !== 'menu') applyRoles(SET.roles); };   // from the pause menu it takes effect straight away
 $('sBg').onchange = e => { SET.bg = e.target.value; applySettings(); };
 $('sTitle').oninput = e => { SET.title = e.target.value; applySettings(); };
+$('sSub').oninput = e => { SET.sub = e.target.value; applySettings(); };
 $('sReset').onclick = () => { try { localStorage.removeItem('b2b-best'); } catch (e) {} best = 0; $('sBest').textContent = 'None saved yet'; $('sReset').disabled = true; $('sReset').textContent = 'Cleared'; };
 applySettings();
 
@@ -2546,7 +2549,7 @@ const DEMO_SC = [
   { d: 9, cam: 'bot', i: 2, t: 'Deliver and score', s: 'Serve meals on dining tables, warming shelves and the balance buffet. Keep the buffet level!' },
   { d: 8, cam: 'top', t: 'Go autonomous', s: 'Line up at your dining entrance with a meal and let the robot deliver it hands-free for +50.' },
 ];
-const DEMO_LEN = DEMO_SC.reduce((a, s) => a + s.d, 0) * 2;   // two loops of the reel, then back to the menu
+const DEMO_LEN = DEMO_SC.reduce((a, s) => a + s.d, 0);   // one pass of the reel; it loops until someone presses a button
 const DEMO_WP = [{ x: 96, z: -30 }, { x: 70, z: -50 }, { x: 44, z: -52 }, { x: 24, z: -50 }, { x: 40, z: -66 }, { x: 80, z: -62 }];
 const DEMO = { t: 0, sc: -1, wp: 0, want: null, look: null };
 function startDemo() {
@@ -2559,8 +2562,7 @@ function endDemo() { if (endDemo.done) return; endDemo.done = 1; location.reload
 function stepDemo(dt) {
   if (Object.values(edge).some(Boolean)) return endDemo();
   DEMO.t += dt; elapsed += dt; T = Math.max(0, 180 - (elapsed % 180));
-  if (DEMO.t > DEMO_LEN) return endDemo();
-  let t = DEMO.t % (DEMO_LEN / 2), i = 0; while (t > DEMO_SC[i].d) { t -= DEMO_SC[i].d; i++; }
+  let t = DEMO.t % DEMO_LEN, i = 0; while (t > DEMO_SC[i].d) { t -= DEMO_SC[i].d; i++; }
   const sc = DEMO_SC[i];
   if (i !== DEMO.sc) { DEMO.sc = i; $('dT').textContent = sc.t; $('dS').textContent = sc.s; const c = $('dCap'); c.classList.remove('in'); void c.offsetWidth; c.classList.add('in'); }
   // Chef D.A.V.E. drives a lap of its kitchen, swinging the arm
