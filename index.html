@@ -443,16 +443,18 @@ body.glass #sTitle,body.glass #sSub{background:rgba(255,255,255,.08);border-colo
    <div id="pRulesV" style="display:none">
     <div class="kicker">Quick rules used in this simulator</div>
     <h1 style="font-size:44px">How scoring works</h1>
+    <p class="note" style="text-align:left;margin:0 0 8px">Points are counted when the 3-minute match ends, so what matters is where everything is at the buzzer. Ingredients on their own score nothing: only finished meals do. Garden tasks score for the team that owns that garden, whoever completes them.</p>
     <table><tbody>
-      <tr><td>Meal on robot / in field: salad · pizza · sandwich</td><td class="r">10 · 30 · 50</td></tr>
-      <tr><td>Drink added to a meal (same colour) / upright drink alone</td><td class="r">12 / 4</td></tr>
-      <tr><td>Meal resting on your warming shelf (max 7)</td><td class="r">+5</td></tr>
-      <tr><td>Meal on your balance-buffet side, buffet balanced (max 3)</td><td class="r">+15</td></tr>
-      <tr><td>Meal placed autonomously on a dining table (one per table)</td><td class="r">+50</td></tr>
+      <tr><td>Meal on the robot or in the field: salad (any 2 ingredient types) · pizza (grain at the bottom + 3 other types) · sandwich (grain top and bottom + 4 other types). Up to 8, one per plate</td><td class="r">10 · 30 · 50</td></tr>
+      <tr><td>Meal resting on <b>your</b> warming shelf (up to 7)</td><td class="r">+5</td></tr>
+      <tr><td>Meal on your side of the balance buffet, counted only if it is balanced at the end (up to 3)</td><td class="r">+15</td></tr>
+      <tr><td>Meal placed on a Dining Room table <b>autonomously</b>. One meal per table; all four teams share the 9 tables</td><td class="r">+50</td></tr>
+      <tr><td>Drink (your cup with at least one water ball) upright on its own, on the robot or in the field but not the Dining Room</td><td class="r">4</td></tr>
+      <tr><td>Drink on a matching plate with a scoring meal, one per meal (a Dining Room sandwich with a drink = 112)</td><td class="r">12</td></tr>
       <tr><td>Quality Check Area (spotter): salad · pizza · sandwich</td><td class="r">5 · 15 · 25</td></tr>
-      <tr><td>QCA drink on meal / alone</td><td class="r">6 / 2</td></tr>
-      <tr><td>Drone deployed · Water valve released</td><td class="r">8 · 4</td></tr>
-      <tr><td>Harvest: vegetable tray · fruit vine · fridge · breadbox emptied</td><td class="r">4 · 4 · 8 · 8</td></tr>
+      <tr><td>QCA drink on a matching meal / drink alone</td><td class="r">6 / 2</td></tr>
+      <tr><td>Crop-tending drone past the line · Irrigation valve opened</td><td class="r">8 · 4</td></tr>
+      <tr><td>Harvest: vegetable tray · fruit vines · fridge (dairy and protein) · breadbox (no grain left resting on it)</td><td class="r">4 · 4 · 8 · 8</td></tr>
     </tbody></table>
     <h2 style="font:800 26px 'Barlow Condensed',system-ui;margin:18px 0 6px;color:#fff">Fouls</h2>
     <table><tbody>
@@ -1289,7 +1291,8 @@ function stationPieces(q, k) {
     return true;
   });
 }
-const countIn = (q, k) => { const r = REG[q][k]; return PIECES.filter(pc => pc.alive && !pc.kin && inReg(r, pc.g.position) && (k === 'water' ? pc.t === 'water' : pc.t !== 'water')).length; };
+const HARV = { water: ['water'], veg: ['veg'], fridge: ['dairy', 'protein'], bread: ['grain'] };   // what each station must be emptied of
+const countIn = (q, k) => { const r = REG[q][k]; return PIECES.filter(pc => pc.alive && !pc.kin && inReg(r, pc.g.position) && HARV[k].includes(pc.t)).length; };
 const vineFruit = q => PIECES.filter(pc => pc.alive && pc.attached && pc.q === q);
 function inAnyReg(v) { for (const q of QN) for (const k in REG[q]) if (inReg(REG[q][k], v)) return true; return false; }
 function takeFrom(q, k, pref) {
@@ -1940,33 +1943,39 @@ function score(q = 'blue') {
   const rows = []; let total = 0;
   const add = (label, n, each) => { if (n > 0) { rows.push([label, n, n * each]); total += n * each; } };
   const meals = { salad: 0, pizza: 0, sandwich: 0 }; let drinksOn = 0, shelf = 0, buffet = 0, table = 0;
-  const B = BUFFET[BUF_OF[q][0]], myBuf = BUF_OF[q][1];
+  const B = BUFFET[BUF_OF[q][0]], myBuf = BUF_OF[q][1], wv = new THREE.Vector3(), wq = new THREE.Quaternion();
+  const mealCups = new Set();   // drinks that count with a meal (+12): a cup with water on a plate holding a scoring meal, one per meal
   for (const p of PLATES) {
     if (p.q !== q || p.loc === 'qca') continue;
     const z = zoneOf(p); if (z === 'out') continue;
     const t = classify(p.stack); if (!t) continue;
-    meals[t]++; if (p.cup && p.cup.balls > 0) drinksOn++;
-    if (z === 'shelf') shelf++;
+    meals[t]++; if (p.cup && p.cup.q === q && p.cup.balls > 0) { drinksOn++; mealCups.add(p.cup); }
+    if (z === 'shelf') { p.g.getWorldPosition(wv); if (Math.sign(wv.x) === QD[q].mx && Math.sign(wv.z) === -QD[q].mz) shelf++; }   // only your own quadrant's shelf
     if (z === myBuf && B.balanced) buffet++;
     if (z === 'table' && p.auto != null) table++;
   }
   add('Salad (robot / field)', meals.salad, 10); add('Pizza (robot / field)', meals.pizza, 30); add('Sandwich (robot / field)', meals.sandwich, 50);
   add('Drink added to meal', drinksOn, 12);
-  const alone = CUPS.filter(c => c.q === q && c.balls > 0 && !PLATES.some(p => p.cup === c) && (c.loc === 'robot' || (c.loc === 'phys' && upY(c.g.quaternion) > 0.9 && Math.abs(c.g.position.x) < 144 && Math.abs(c.g.position.z) < 144))).length;
+  const alone = CUPS.filter(c => {   // an upright drink on its own (or on a plate with no finished meal): robot or field, but not the Dining Room
+    if (c.q !== q || !(c.balls > 0) || mealCups.has(c) || c.loc === 'qca') return false;
+    if (c.loc === 'robot') return true;
+    c.g.getWorldPosition(wv); if (Math.abs(wv.x) >= 144 || Math.abs(wv.z) >= 144 || inDining(wv.x, wv.z)) return false;
+    return upY(c.g.getWorldQuaternion(wq)) > 0.9;
+  }).length;
   add('Upright drink alone', alone, 4);
-  add('Warming shelf bonus', Math.min(shelf, 7), 5);
-  add('Balance buffet bonus (balanced)', Math.min(buffet, 3), 15);
-  add('Autonomous dining room bonus', Math.min(table, 8), 50);
+  add('Warming shelf bonus (your shelf)', Math.min(shelf, 7), 5);
+  add('Balance buffet bonus (your side, balanced)', Math.min(buffet, 3), 15);
+  add('Dining Room bonus (autonomous)', Math.min(table, 8), 50);
   if (q === 'blue') {   // only your spotter's Quality Check Area is simulated
     const Q = qcaMeals(); const qm = { salad: 0, pizza: 0, sandwich: 0 }; Q.meals.forEach(st => qm[classify(st)]++);
     add('QCA salad', qm.salad, 5); add('QCA pizza', qm.pizza, 15); add('QCA sandwich', qm.sandwich, 25);
     add('QCA drink on meal', Q.drinksOn, 6); add('QCA drink alone', Q.drinksAlone, 2);
   }
   const s = S[q];
-  add('Crop-tending drone deployed', s.droneScored ? 1 : 0, 8);
+  add('Crop-tending drone past the line', s.droneScored ? 1 : 0, 8);
   add('Water irrigation valve released', s.valveOpen ? 1 : 0, 4);
-  add('Harvest vegetables', countIn(q, 'veg') ? 0 : 1, 4); add('Harvest fruit', vineFruit(q).length ? 0 : 1, 4);
-  add('Harvest cold ingredients', countIn(q, 'fridge') ? 0 : 1, 8); add('Harvest grain', countIn(q, 'bread') ? 0 : 1, 8);
+  add('Harvest: vegetable tray emptied', countIn(q, 'veg') ? 0 : 1, 4); add('Harvest: fruit vines picked', vineFruit(q).length ? 0 : 1, 4);
+  add('Harvest: fridge emptied (dairy, protein)', countIn(q, 'fridge') ? 0 : 1, 8); add('Harvest: breadbox emptied, no grain resting on it', countIn(q, 'bread') ? 0 : 1, 8);
   if (q === 'blue' && penN) rows.push(['20-second penalties (time lost, no points)', penN, 0]);
   if (DQ[q]) { rows.push([`Disqualified: ${DQ[q]}`, '', -total]); total = 0; }
   return { rows, total };
@@ -2617,6 +2626,10 @@ function update(dt) {
     if (Math.abs(target - B.tilt) > 0.002) for (const p of PLATES) if (p.body && zoneOf(p).startsWith('buffet')) p.body.wakeUp(); }
   physStep(dt);
   if (playing && !TUT && !DQ.blue) checkFouls(dt);   // after the robot and its arm have moved this frame
+  if (playing && !TUT && T < 30 && (update.bufT = (update.bufT || 0) + dt) > 1) {   // points count at the buzzer: warn while there's still time to fix it
+    update.bufT = 0; const [bk, side] = BUF_OF.blue;
+    if (!BUFFET[bk].balanced && PLATES.some(p => p.q === 'blue' && zoneOf(p) === side && classify(p.stack))) caution('buffet', 'Your Balance Buffet is out of balance. Its +15 bonuses only count if it is level when the match ends');
+  }
   if (TUT && state === 'play') stepTut(dt);
   // HUD
   const m = Math.floor(T / 60), sec = Math.floor(T % 60);
