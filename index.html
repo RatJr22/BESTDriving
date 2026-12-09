@@ -89,6 +89,17 @@ body.padmode #tools{display:none}
 body.padmode #padPause{display:block}
 #prompt{left:50%;bottom:52px;transform:translateX(-50%);padding:8px 14px;font-weight:600;font-size:14px;display:none;max-width:min(600px,92vw);text-align:center;border-color:#5b6778}
 #prompt.off{color:#fca5a5}
+#prompt.warn{color:#fde68a;border-color:#f59e0b}
+#caution{position:fixed;left:50%;top:164px;transform:translateX(-50%);z-index:5;width:max-content;max-width:min(620px,92vw);padding:9px 16px 10px 14px;background:rgba(16,21,29,.95);border:2px solid #f59e0b;border-left-width:8px;color:#fff;font-weight:700;font-size:15px;line-height:1.3;display:none;pointer-events:none;box-shadow:0 8px 24px rgba(0,0,0,.35)}
+#caution b{display:block;font:800 12px Barlow,system-ui;letter-spacing:.16em;text-transform:uppercase;color:#fbbf24;margin-bottom:2px}
+#caution.show{display:block;animation:cIn .25s ease-out}
+#caution.lv2{border-color:#ef4444;background:rgba(60,10,10,.95)}#caution.lv2 b{color:#fca5a5}
+#caution.lv2.show{animation:cIn .25s ease-out,cShake .45s .25s}
+@keyframes cIn{from{opacity:0;transform:translate(-50%,-8px)}to{opacity:1;transform:translate(-50%,0)}}
+@keyframes cShake{20%,60%{transform:translate(calc(-50% - 6px),0)}40%,80%{transform:translate(calc(-50% + 6px),0)}}
+@media (prefers-reduced-motion:reduce){#caution.show,#caution.lv2.show{animation:none}}
+body.glass #caution{border-radius:12px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+#pen.dq{background:rgba(127,29,29,.5)}#pen.dq div{border-color:#ef4444}#pen.dq #penH{color:#fca5a5;font:800 22px "Barlow Condensed",system-ui;letter-spacing:.1em}
 #keys{left:10px;right:10px;bottom:10px;padding:5px 10px;font-size:12px;color:var(--mut);display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center;line-height:1.2}
 #keys b{color:var(--ink);font-weight:700}
 #keys span{white-space:nowrap}
@@ -310,6 +321,7 @@ body.glass #sTitle,body.glass #sSub{background:rgba(255,255,255,.08);border-colo
   <span class="st" id="padLine">Plug in a controller and press a button</span>
 </div>
 <div id="toast"></div>
+<div id="caution" role="alert"></div>
 <div id="banner"><div id="bannerT"></div><small id="bannerS"></small></div>
 <div id="pen"><div><span id="penH">20-second penalty</span><b id="penT">20</b><span id="penS">Controller surrendered to the referee</span></div></div>
 
@@ -423,7 +435,7 @@ body.glass #sTitle,body.glass #sSub{background:rgba(255,255,255,.08);border-colo
       <li>Open the water valve, fridge and breadbox first, then harvest. Emptying a station earns a harvest bonus.</li>
       <li>Put finished meals on your warming shelf or balance buffet for bonus points, or leave things in your start area for your spotter.</li>
       <li>From behind your tape at the dining entrance, run autonomous with a finished meal to place it on a table for +50.</li>
-      <li>Don't drive into the dining room yourself (20-second penalty), and don't shove other robots for too long (−15 foul).</li>
+      <li>Fouls cost a 20-second penalty or a disqualification (zero points). You get an amber heads-up when you get close to one and a red last warning just before it. See Rules for the full list.</li>
       <li>Each rival colour has its own plan: Green only scores autonomous meals on dining tables, Red fills its warming shelf and balance buffet, Blue tends its garden (valve, drone, harvests and drinks) and Yellow rushes full sandwiches. You can switch this off under Team strategies in Settings.</li>
     </ul>
     <button class="go pBack">Back</button>
@@ -441,9 +453,24 @@ body.glass #sTitle,body.glass #sSub{background:rgba(255,255,255,.08);border-colo
       <tr><td>QCA drink on meal / alone</td><td class="r">6 / 2</td></tr>
       <tr><td>Drone deployed · Water valve released</td><td class="r">8 · 4</td></tr>
       <tr><td>Harvest: vegetable tray · fruit vine · fridge · breadbox emptied</td><td class="r">4 · 4 · 8 · 8</td></tr>
-      <tr><td>Foul: pushing an opponent too long, any team (robot disabled 10 s)</td><td class="r">−15</td></tr>
     </tbody></table>
-    <p class="note" style="text-align:left">Robots may control one plate and one cup at a time and only <span class="myc">blue</span> dishware (3.6.1 L, O). Entering the dining room under remote control costs a 20-second penalty. Anything you leave inside your Robot Start Area is collected by your spotter once the robot is fully out of the RSA; the spotter builds the best meals possible in the QCA. Press the vegetable tray's release button to roll all the vegetables out. Source: 2026 BEST Robotics Classic Competition Rules V3.9, Section 3 and Table 3.7.</p>
+    <h2 style="font:800 26px 'Barlow Condensed',system-ui;margin:18px 0 6px;color:#fff">Fouls</h2>
+    <table><tbody>
+      <tr><td><b>20-second penalty</b>, each time: controller to the referee, robot idle for 20 s</td><td class="r"></td></tr>
+      <tr><td>Picking up another team's plate or cup</td><td class="r">20 s</td></tr>
+      <tr><td>Controlling two plates or two cups at once</td><td class="r">20 s</td></tr>
+      <tr><td>Knocking another team's finished dish out of scoring</td><td class="r">20 s</td></tr>
+      <tr><td><b>Disqualification</b>: zero points for the match</td><td class="r"></td></tr>
+      <tr><td>Driving into or blocking another team's Robot Start Area</td><td class="r">DQ</td></tr>
+      <tr><td>Stopping in (blocking) another team's Dining Room entrance</td><td class="r">DQ</td></tr>
+      <tr><td>Touching another team's warming shelf or balance buffet side</td><td class="r">DQ</td></tr>
+      <tr><td>Reaching over a Dining Room wall, warming shelf divider or buffet divider</td><td class="r">DQ</td></tr>
+      <tr><td>Grabbing water inside a Water Station: water only comes from opening the irrigation valve</td><td class="r">DQ</td></tr>
+      <tr><td>Knocking loose or taking anything in the Dining Room, or setting a meal down there by hand</td><td class="r">DQ</td></tr>
+      <tr><td>Leaving the Dining Room through a doorway on the other half of the field</td><td class="r">DQ</td></tr>
+      <tr><td>Pushing an opponent after the referee says stop</td><td class="r">DQ</td></tr>
+    </tbody></table>
+    <p class="note" style="text-align:left">You may drive through the Dining Room, but only autonomous runs may score there. You get an amber heads-up when a foul is getting close and a red last warning just before it. Out-of-bounds and climbing fouls can't happen here because the field walls stop the robot, and the spotter hand-off is handled for you. Anything you leave inside your Robot Start Area is collected by your spotter once the robot is fully out of the RSA; the spotter builds the best meals possible in the QCA. Press the vegetable tray's release button to roll all the vegetables out. Source: 2026 BEST Robotics Classic Competition Rules V3.9, Section 3 and Table 3.7.</p>
     <button class="go pBack">Back</button>
    </div>
   </div>
@@ -1396,6 +1423,7 @@ function plan(tg) {
     }
     case 'piece': {
       const pc = tg.pc;
+      if (inDining(pc.g.position.x, pc.g.position.z)) return { text: '⚠ This piece is in the Dining Room. Taking it is a disqualification', warn: 1, run: () => { disqualify('took a game piece in the Dining Room'); } };
       if (pc.t === 'water') {
         if (!robot.cup) return { text: 'Loose water ball: load a cup to scoop it', off: 1 };
         if (robot.cup.balls >= 2) return { text: 'Cup is full', off: 1 };
@@ -1407,14 +1435,16 @@ function plan(tg) {
     }
     case 'plate': {
       const pl = tg.plate;
-      if (pl.q !== 'blue') return { text: `That's a ${NM(pl.q).toLowerCase()} plate. Only ${me} dishware (rule 3.6.1 L)`, off: 1 };
-      if (p) return { text: 'Already holding a plate (one plate at a time)', off: 1 };
+      if (inDining(pl.g.position.x, pl.g.position.z)) return { text: '⚠ This plate is in the Dining Room. Taking it is a disqualification', warn: 1, run: () => { disqualify('took a plate in the Dining Room'); } };
+      if (pl.q !== 'blue') return { text: `⚠ ${POS(pl.q)} plate. Taking another team's dishware is a 20-second penalty`, warn: 1, run: () => { penalty20(`picked up ${POS(pl.q)} plate`); } };
+      if (p) return { text: '⚠ You already hold a plate. Controlling two at once is a 20-second penalty', warn: 1, run: () => { penalty20('controlled two plates at once'); } };
       return { text: pl.stack.length ? 'Pick the plate back up' : `Grab the ${me} plate by its stem`, run: () => { grabPlateGlide(pl, false); } };
     }
     case 'cup': {
       const c = tg.cup;
-      if (c.q !== 'blue') return { text: `That's a ${NM(c.q).toLowerCase()} cup. Only ${me} dishware`, off: 1 };
-      if (robot.cup) return { text: 'Already carrying a cup', off: 1 };
+      if (inDining(c.g.position.x, c.g.position.z)) return { text: '⚠ This cup is in the Dining Room. Taking it is a disqualification', warn: 1, run: () => { disqualify('took a cup in the Dining Room'); } };
+      if (c.q !== 'blue') return { text: `⚠ ${POS(c.q)} cup. Taking another team's dishware is a 20-second penalty`, warn: 1, run: () => { penalty20(`picked up ${POS(c.q)} cup`); } };
+      if (robot.cup) return { text: '⚠ You already carry a cup. Controlling two at once is a 20-second penalty', warn: 1, run: () => { penalty20('controlled two cups at once'); } };
       return { text: `Load the ${me} cup into the cup holder`, run: () => { grabCupGlide(c); } };
     }
     case 'shelf': {
@@ -1473,7 +1503,6 @@ function cupToggle() {
   p.cup = c; c.plate = p; toast(classify(p.stack) ? 'Drink added to the meal (+12)' : 'Drink on plate. It scores once the plate is a meal'); beep(880, .07);
 }
 function checkDropZone(x, z) {
-  if (Math.abs(x) < 66 && Math.abs(z) < 42) return 'Meals go on dining tables only autonomously (rule 3.6.1 E)';
   if (Math.abs(x) > 143 || Math.abs(z) > 143) return 'That is outside the field: the plate would be out of play';
   if (x > 66 && x < 144 && z > 0 && z < 12) return `No reaching across the divider to ${POS('yellow')} side (3.6.1 Q)`;
   return '';
@@ -1481,6 +1510,7 @@ function checkDropZone(x, z) {
 function setDown() {
   if (robot.plate) {
     const tmpv = new THREE.Vector3(); R.claw.getWorldPosition(tmpv);
+    if (inDining(tmpv.x, tmpv.z)) return disqualify('set a meal down in the Dining Room under driver control');
     const bad = checkDropZone(tmpv.x, tmpv.z); if (bad) { toast(bad, 'bad'); return; }
     const pl = releasePlate(); R.armT = Math.max(R.armT, 0.1); dropPlate(pl);
     toast(classify(pl.stack) ? 'Meal set down (it still scores in the field)' : 'Plate set down'); return;
@@ -1719,10 +1749,38 @@ function aiDeliver(b) {   // every few ingredients brought home become a meal; e
   if (r === 'garden' && S[q].valveOpen) { const c = CUPS.find(c => c.q === q && c.loc === 'phys' && !c.balls && !PLATES.some(x => x.cup === c)); if (c) { setBalls(c, 2); p.cup = c; c.plate = p; } }
   if (dist(R, p.g.position) < 90) toast(`${NM(q)} finished a ${classify(st)}${p.cup ? ' with a drink' : ''}`);
 }
-/* ---- Pushing opponents: allowed, but too much shoving is a foul ---- */
-let pushAmt = 0, fouls = 0, pushWarned = false;
-const PUSH_LIMIT = 40;   // inches of shoving allowed before the referee calls it
+/* ---------------- Fouls (2026 BEST Byte to Bite). Two penalties: the 20-second penalty (controller to the referee, robot idle
+   20 s, every time it happens) and disqualification (zero points for the match). Wherever a foul can be seen coming the driver
+   is warned first: an amber heads-up when getting close, then a red last warning just before the line. ---------------- */
+const DQ = {};                                    // team → the foul that disqualified it
+let penN = 0;                                     // your 20-second penalties this match
+const PUSH_LIMIT = 150, BOT_PUSH = 40;            // inches of shoving: you're warned at 15 and 60, about 3 s of hard pushing ends in a DQ; a rival is stopped by the referee
+let pushAmt = 0, pushStage = 0, cautT = 0;
 function setPen(h, s) { $('penH').textContent = h; $('penS').textContent = s; }
+const CAUT = {};
+function caution(key, msg, lvl = 1) {             // lvl 1 heads-up · lvl 2 last warning; each warning repeats only after a pause
+  if (state !== 'play' || TUT || DQ.blue) return;
+  const c = CAUT[key] || (CAUT[key] = { t: -99, lvl: 0 }), age = elapsed - c.t;
+  if (lvl <= c.lvl && age < (c.lvl === 2 ? 6 : 14)) return;
+  c.t = elapsed; c.lvl = lvl;
+  const el = $('caution'); el.innerHTML = `<b>${lvl === 2 ? 'Last warning' : 'Heads up'}</b>${msg}`;
+  el.className = ''; void el.offsetWidth; el.className = 'show lv' + lvl; cautT = lvl === 2 ? 4.5 : 4;
+  rumble(lvl === 2 ? 240 : 90, lvl === 2 ? 0.6 : 0.25); beep(lvl === 2 ? 330 : 560, .12, 'square', .035);
+}
+function penalty20(rule) {
+  if (state !== 'play' || TUT || DQ.blue) return;
+  penN++; penT = 20; $('pen').classList.remove('dq');
+  setPen('20-second penalty', `${rule[0].toUpperCase() + rule.slice(1)} · controller handed to the referee`);
+  rumble(600, 1); toast(`Foul: ${rule}. 20-second penalty`, 'bad'); beep(200, .4, 'sawtooth', .05);
+}
+function disqualify(rule) {
+  if (state !== 'play' || TUT || DQ.blue) return;
+  DQ.blue = rule; penT = 0; auto = null; $('banner').style.display = 'none'; $('caution').className = '';
+  setPen('DISQUALIFIED', rule[0].toUpperCase() + rule.slice(1)); $('penT').textContent = 'DQ'; $('pen').classList.add('dq'); $('pen').style.display = 'flex';
+  rumble(900, 1); beep(160, .9, 'sawtooth', .06);
+  setTimeout(() => { if (state === 'play') endMatch(); }, 2800);
+}
+/* ---- Pushing is part of the game, but a referee will tell you to stop, and ignoring that call is a disqualification ---- */
 function pushBots(dt) {
   const v = (R.wl + R.wr) / 2, f = fwd(R.h); let pushed = 0, who = null;
   for (const b of Object.values(BOTS)) {
@@ -1731,24 +1789,116 @@ function pushBots(dt) {
     if (along <= 2) continue;
     const s = along * dt; b.x += ux * s; b.z += uz * s; collide(b); pushed += s; who = b.q;
   }
-  if (!pushed) { pushAmt = Math.max(0, pushAmt - dt * 4); if (!pushAmt) pushWarned = false; return; }
+  if (!pushed) { pushAmt = Math.max(0, pushAmt - dt * 8); if (pushAmt < 8) pushStage = 0; return; }
   pushAmt += pushed;
-  if (!pushWarned && pushAmt > PUSH_LIMIT * 0.6) { pushWarned = true; toast(`Easy! Keep pushing ${NM(who)} and it's a foul`, 'bad'); rumble(150, 0.4); }
-  if (pushAmt >= PUSH_LIMIT) {
-    fouls++; pushAmt = 0; pushWarned = false; penT = 10;
-    setPen('Foul: excessive pushing', 'Robot disabled · −15 points');
-    rumble(600, 1); toast(`Foul on ${ME}: pushing ${NM(who)}`, 'bad'); beep(200, .4, 'sawtooth', .05);
-  }
+  if (pushStage < 1 && pushAmt > 15) { pushStage = 1; caution('push', `You're shoving ${NM(who)}. Back off before the referee steps in`); }
+  if (pushStage < 2 && pushAmt > 60) { pushStage = 2; caution('push', `Referee: stop pushing ${NM(who)}! Ignoring the call is a disqualification`, 2); }
+  if (pushAmt >= PUSH_LIMIT) disqualify(`kept pushing ${NM(who)} after the referee said stop`);
 }
-/* ---- Opponents that push you too long are fouled the same way ---- */
-const BOT_FOULS = { red: 0, yellow: 0, green: 0 };
+/* ---- A rival that keeps pushing you is stopped by the referee ---- */
 function botPushFouls(dt) {
   for (const b of Object.values(BOTS)) {
     const dx = R.x - b.x, dz = R.z - b.z, d = Math.hypot(dx, dz);
     const toward = d > 0.01 ? ((b.x - b.px) * dx + (b.z - b.pz) * dz) / d : 0;
     if (!(d < 25 && toward > 0.01)) { b.pushAmt = Math.max(0, (b.pushAmt || 0) - dt * 4); continue; }
     b.pushAmt = (b.pushAmt || 0) + toward;
-    if (b.pushAmt >= PUSH_LIMIT) { b.pushAmt = 0; BOT_FOULS[b.q]++; b.penT = 10; toast(`Foul on ${NM(b.q)} for pushing you! −15 for ${NM(b.q)}`, 'gold'); beep(990, .2, 'triangle'); }
+    if (b.pushAmt >= BOT_PUSH) { b.pushAmt = 0; b.penT = 4; toast(`Referee told ${NM(b.q)} to stop pushing you`, 'gold'); beep(990, .2, 'triangle'); }
+  }
+}
+/* ---- Where fouls happen: other teams' areas, the Dining Room, the dividers and the water stations ---- */
+const DINR = { x0: -64.25, x1: 64.25, z0: -40.25, z1: 40.25 };           // inside the Dining Room walls
+const inDining = (x, z) => x > DINR.x0 && x < DINR.x1 && z > DINR.z0 && z < DINR.z1;
+const doorBand = z => Math.abs(z) > 17.75 && Math.abs(z) < 40.25;         // the two doorway gaps in each x = ±66 wall
+const rectGap = (x, z, r) => Math.hypot(Math.max(r.x0 - x, 0, x - r.x1), Math.max(r.z0 - z, 0, z - r.z1));
+const rectOf = (q, x0, x1, z0, z1) => { const a = mp(q, x0, z0), b = mp(q, x1, z1); return { x0: Math.min(a.x, b.x), x1: Math.max(a.x, b.x), z0: Math.min(a.z, b.z), z1: Math.max(a.z, b.z) }; };
+const FOE = [];
+for (const q of ['red', 'yellow', 'green']) {
+  FOE.push({ k: 'rsa', r: rectOf(q, 106, 142, -142, -106), what: () => `${POS(q)} Robot Start Area` });
+  FOE.push({ k: 'shelf', r: rectOf(q, 132.5, 143.25, -47, -0.5), what: () => `${POS(q)} warming shelf` });
+  FOE.push({ k: 'buffet', r: rectOf(q, 71, 104, -11.5, -0.5), what: () => `${POS(q)} side of the balance buffet` });
+  FOE.push({ k: 'door', r: rectOf(q, 54, 80, -42, -16), what: () => `${POS(q)} Dining Room entrance` });
+}
+const _fw = new THREE.Vector3();
+let doorT = 0, dinWas = false;
+const GAPS = {};
+function nearing(key, gap) {   // warning level from distance and closing speed: about 1.5 s ahead for a heads-up, 0.6 s for the last warning
+  let s = GAPS[key];
+  if (!s || s.n !== teleport.n) s = GAPS[key] = { g: gap, t: elapsed, v: 0, n: teleport.n };   // fresh after a teleport
+  const span = elapsed - s.t;
+  if (span >= 0.12) { const v = (s.g - gap) / span; s.v = v > 120 ? 0 : v; s.g = gap; s.t = elapsed; }   // measured over 0.12 s; a jump (teleport) is not a closing speed
+  else if (span < 0) { s.g = gap; s.t = elapsed; s.v = 0; }
+  const ttc = s.v > 3 && gap < 90 ? gap / s.v : Infinity;
+  return ttc < 0.6 || gap < 3 ? 2 : ttc < 1.6 ? 1 : 0;
+}
+function watchRest(o, pos, near) {   // has a piece that had settled been moved while the robot was close?
+  if (near > 26 || !o._rest) { o._rest = pos.clone(); o._restT = elapsed; return false; }
+  if (pos.distanceTo(o._rest) <= 1.5) return false;
+  if (elapsed - o._restT < 1.5) { o._rest.copy(pos); o._restT = elapsed; return false; }   // still sliding after being dropped
+  return near < 15;
+}
+function checkFouls(dt) {
+  const inD = inDining(R.x, R.z);
+  if (auto) { dinWas = inD; doorT = 0; return; }                         // autonomous runs follow a legal route
+  const tip = clawTip(), tx = tip.x, tz = tip.z, ty = tip.y;
+  // other teams' start areas, shelves, buffet sides and dining entrances
+  let inDoor = null;
+  for (const Z of FOE) {
+    const cz = (Z.r.z0 + Z.r.z1) / 2;
+    if ((Z.k === 'shelf' || Z.k === 'buffet') && Math.sign(R.z) !== Math.sign(cz)) continue;   // the divider is in between
+    const body = rectGap(R.x, R.z, Z.r) - 9, reach = ty < 12 ? rectGap(tx, tz, Z.r) : 99, g = Math.min(body, reach);
+    if (Z.k === 'door') {
+      if (body <= 0) inDoor = Z;
+      else if (body < 14) caution('door' + Z.what(), `${Z.what()} ahead. Drive straight through: stopping in it is blocking (disqualification)`);
+      continue;
+    }
+    if (g <= 0) return disqualify(Z.k === 'rsa' ? `drove into ${Z.what()}` : `touched ${Z.what()}`);
+    const lv = Math.max(nearing(Z.k + Z.what(), g), g < 10 ? 2 : g < 30 ? 1 : 0);
+    if (lv === 2) caution(Z.k + Z.what(), `${Z.what()} is right there. ${Z.k === 'rsa' ? 'Entering or blocking it' : 'Touching it'} is a disqualification`, 2);
+    else if (lv === 1) caution(Z.k + Z.what(), `You're getting close to ${Z.what()}. ${Z.k === 'rsa' ? 'Entering or blocking it' : 'Touching it'} is a disqualification`);
+  }
+  if (inDoor) { doorT += dt; if (doorT > 3) return disqualify(`blocked ${inDoor.what()}`); caution('blockdoor', `Keep moving! You're in ${inDoor.what()}. Stopping here is blocking it (disqualification)`, 2); }
+  else doorT = 0;
+  // the Dining Room: drive-through is allowed, but nothing inside may be touched by hand and you leave on your own half
+  if (!inD && Math.abs(R.x) > 60 && Math.abs(R.x) < 86 && doorBand(R.z) && Math.sign(R.x) > 0)
+    caution('dinenter', 'Dining Room ahead: it is the autonomous zone. Touching anything inside or setting a meal down by hand is a disqualification');
+  if (inD && R.x < -20) caution('westdoor', 'Leave through the doorways on your own half (the east side). Leaving through the far doorways is a disqualification', R.x < -44 ? 2 : 1);
+  if (dinWas && !inD && R.x < 0 && Math.abs(R.z) < 44) { dinWas = false; return disqualify('left the Dining Room through a doorway on the other half'); }
+  dinWas = inD;
+  const items = [];
+  for (const p of PLATES) if (p.loc === 'phys' && !p.fly) items.push(p);
+  for (const c of CUPS) if (c.loc === 'phys') items.push(c);
+  const plow = new Set(underPlow());   // ingredients the plow is carrying are yours, not loose pieces
+  for (const pc of PIECES) if (pc.alive && !pc.kin && !pc.attached && !plow.has(pc)) items.push(pc);
+  for (const o of items) {
+    const pos = o.g.getWorldPosition(_fw);
+    const near = Math.min(Math.hypot(pos.x - R.x, pos.z - R.z) - 10, pos.distanceTo(tip));
+    if (inDining(pos.x, pos.z)) {
+      if (watchRest(o, pos, near)) return disqualify('knocked a game piece loose in the Dining Room');
+      if (near < 9) caution('dinpiece', 'Careful: a Dining Room piece is right there. Moving it is a disqualification', 2);
+      else if (near < 22) caution('dinpiece', 'Dining Room pieces nearby. Knocking one loose is a disqualification');
+    } else if (o.q && o.q !== 'blue' && o.stack && classify(o.stack) && /shelf|buffet|table/.test(zoneOf(o))) {
+      if (watchRest(o, pos, near)) { o._rest = pos.clone(); penalty20(`de-scored ${POS(o.q)} finished dish`); continue; }
+      if (near < 20) caution('foedish', `${POS(o.q)} finished dish is close. Knocking it out of scoring is a 20-second penalty`);
+    }
+  }
+  // reaching over a Dining Room wall
+  const legalDoor = doorBand(R.z) && Math.abs(tz) > 14 && Math.abs(tz) < 44 && Math.abs(R.x) < 86;
+  if (!inD && !legalDoor) {   // the walls are 18 in tall: only an arm above them can reach over
+    if (inDining(tx, tz) && ty > 17) return disqualify('reached over a Dining Room wall');
+    const g = rectGap(tx, tz, DINR), lv = ty > 15 && !glide ? (g < 4 ? 2 : g < 8 ? 1 : 0) : 0;   // distance only: the stations sit right against this wall, and a harvest swings the arm for you
+    if (lv) caution('dinwall', lv === 2 ? 'Arm over the Dining Room wall! Reaching over it is a disqualification' : 'Your arm is heading over the Dining Room wall. Reaching over it is a disqualification', lv);
+  }
+  // reaching over the warming-shelf / buffet divider on the z = 0 line
+  if (Math.abs(tx) > 66 && Math.abs(R.x) > 60) {
+    if (Math.sign(tz) !== Math.sign(R.z) && Math.abs(tz) > 0.6) return disqualify(Math.abs(tx) > 106 ? 'reached over the warming shelf divider' : 'reached over the balance buffet divider');
+    const az = Math.abs(tz), lv = glide ? 0 : Math.max(az < 24 ? nearing('divider', az) : 0, az < 3 ? 2 : az < 7 ? 1 : 0);
+    if (lv) caution('divider', lv === 2 ? 'Arm at the divider! Reaching over it is a disqualification' : 'Your arm is heading for the divider. Reaching over it is a disqualification', lv);
+  }
+  // water only comes out by opening the irrigation valve: closing the claw inside a closed station is grabbing water (see setClaw)
+  for (const q of QN) {
+    if (S[q].valveOpen) continue;
+    const W = REG[q].water;
+    if (ty < W.y1 + 2 && rectGap(tx, tz, W) < 2) caution('water' + q, 'Claw in the Water Station. Turn the irrigation valve for water: closing the claw in here to grab it is a disqualification', 2);
   }
 }
 const YELLOW_MEALS = [['grain', 'veg', 'fruit', 'dairy'], ['grain', 'veg', 'fruit', 'dairy', 'protein', 'grain'], ['veg', 'dairy']];
@@ -1817,7 +1967,8 @@ function score(q = 'blue') {
   add('Water irrigation valve released', s.valveOpen ? 1 : 0, 4);
   add('Harvest vegetables', countIn(q, 'veg') ? 0 : 1, 4); add('Harvest fruit', vineFruit(q).length ? 0 : 1, 4);
   add('Harvest cold ingredients', countIn(q, 'fridge') ? 0 : 1, 8); add('Harvest grain', countIn(q, 'bread') ? 0 : 1, 8);
-  add('Foul: pushing an opponent', q === 'blue' ? fouls : BOT_FOULS[q], -15);
+  if (q === 'blue' && penN) rows.push(['20-second penalties (time lost, no points)', penN, 0]);
+  if (DQ[q]) { rows.push([`Disqualified: ${DQ[q]}`, '', -total]); total = 0; }
   return { rows, total };
 }
 
@@ -2248,6 +2399,7 @@ function plateAtClaw() {
 }
 function setClaw(open) {
   if (open === R.clawOpenT) return;
+  if (!open && state === 'play' && !auto) { const t = clawTip(); for (const q of QN) if (!S[q].valveOpen && t.y < REG[q].water.y1 && inReg(REG[q].water, t)) return disqualify('reached into a Water Station to grab water'); }
   if (open && robot.plate) {
     R.claw.getWorldPosition(tmp);
     const bad = checkDropZone(tmp.x, tmp.z); if (bad) { toast(bad, 'bad'); return; }
@@ -2274,7 +2426,7 @@ function collide(o) {
   }
   for (const b of Object.values(BOTS)) { const dx = o.x - b.x, dz = o.z - b.z, d = Math.hypot(dx, dz); if (d < 24 && d > 0.01) { o.x = b.x + dx / d * 24; o.z = b.z + dz / d * 24; } }
 }
-function teleport(x, z, h) { R.x = x; R.z = z; R.h = h; R.bh = h; R.body.position.set(x, 0.02, z); R.body.velocity.set(0, 0, 0); }
+function teleport(x, z, h) { teleport.n = (teleport.n || 0) + 1; R.x = x; R.z = z; R.h = h; R.bh = h; R.body.position.set(x, 0.02, z); R.body.velocity.set(0, 0, 0); }
 const _cq = new CANNON.Quaternion(), YAX = V3(0, 1, 0);
 // fridge door: turns only about its vertical hinge, and can't pass through the breadbox (body or door) or back into the fridge
 const _dv = new CANNON.Vec3(), _dq = new CANNON.Quaternion(), _bb = new THREE.Box3(), doorObs = {};
@@ -2389,13 +2541,12 @@ function update(dt) {
   if (playing && !TUT) { T -= dt; elapsed += dt; if (T <= 0) { T = 0; endMatch(); playing = false; } else { spotter(dt); } }
   // tank drive
   R.wl = R.wr = 0;
-  if (playing && !auto && penT <= 0) {
+  if (playing && !auto && penT <= 0 && !DQ.blue) {
     const slow = (keys.LS || keys.RS ? 0.4 : 1) * (glide ? 0 : 1);   // driver frozen while grabbing
     const th = (KB.KeyW || KB.ArrowUp ? 1 : 0) - (KB.KeyS || KB.ArrowDown ? 1 : 0), tu = (KB.KeyA || KB.ArrowLeft ? 1 : 0) - (KB.KeyD || KB.ArrowRight ? 1 : 0);
     const wl = clamp(pad.l - sL.v + th - tu, -1, 1) * slow, wr = clamp(pad.r - sR.v + th + tu, -1, 1) * slow;
     R.x += Math.cos(R.h) * (wl + wr) / 2 * 50 * dt; R.z -= Math.sin(R.h) * (wl + wr) / 2 * 50 * dt; R.h += (wr - wl) / 2 * 2.6 * dt;
     R.wl = wl * 50; R.wr = wr * 50;
-    if (Math.abs(R.x) < 63 && Math.abs(R.z) < 40) { penT = 20; setPen('20-second penalty', 'Controller surrendered to the referee'); teleport(96, -30, 0); rumble(600, 1); toast('Robots may only enter the dining room autonomously', 'bad'); beep(200, .4, 'sawtooth', .05); }
     const tg = glide ? null : findTarget(); promptCur = glide ? null : plan(tg);
     if (edge.A && promptCur && promptCur.run) { const m = promptCur.run(); R.reach = glide ? 0 : 0.35; if (m) { toast(m, /\+\d/.test(m) ? 'gold' : ''); rumble(/\+\d/.test(m) ? 250 : 60, /\+\d/.test(m) ? 0.8 : 0.25); } beep(760, .06); renderCarry(); }
     else if (edge.A && promptCur && promptCur.off) beep(240, .08, 'square', .03);
@@ -2423,10 +2574,11 @@ function update(dt) {
   if (!txt && playing && !auto && !robot.plate && R.clawOpenT && plateAtClaw()) txt = btn('LT') + 'Close the claw on this plate stem';
   if (!txt && playing && !auto && robot.plate && R.arm < 0.25) txt = btn('LB') + 'Open the claw to release the plate here';
   if (!txt && playing && !auto && inAutoZone() && robot.plate && classify(robot.plate.stack)) txt = btn('Y') + 'Run autonomous: deliver this meal to a dining table (+50)';
-  if (txt !== lastTxt) { lastTxt = txt; $('prompt').innerHTML = txt; $('prompt').style.display = txt ? 'block' : 'none'; $('prompt').className = 'panel' + (promptCur && promptCur.off ? ' off' : ''); }
+  if (!txt && playing && !auto && robot.plate && !DQ.blue) { const t = clawTip(); if (inDining(t.x, t.z)) txt = '⚠ Setting a meal down in the Dining Room by hand is a disqualification. Tables are for autonomous runs'; }
+  if (txt !== lastTxt) { lastTxt = txt; $('prompt').innerHTML = txt; $('prompt').style.display = txt ? 'block' : 'none'; $('prompt').className = 'panel' + (txt.includes('⚠') ? ' warn' : promptCur && promptCur.off ? ' off' : ''); }
   if ((playing || state === 'demo') && !TUT) for (const b of Object.values(BOTS)) { b.px = b.x; b.pz = b.z; stepBot(b, dt, elapsed); }
   if (playing && !TUT) botPushFouls(dt);
-  if (playing && !auto && penT <= 0) pushBots(dt);
+  if (playing && !auto && penT <= 0 && !DQ.blue) pushBots(dt);
   // robot visuals
   R.g.position.set(R.x, 0, R.z); R.g.rotation.y = R.h;
   R.wheels[0].rotation.z -= R.wl * dt / 5; R.wheels[1].rotation.z -= R.wr * dt / 5;
@@ -2464,6 +2616,7 @@ function update(dt) {
     B.tilt = lerp(B.tilt, target, 1 - Math.exp(-dt * 3)); B.plat.rotation.x = B.tilt;
     if (Math.abs(target - B.tilt) > 0.002) for (const p of PLATES) if (p.body && zoneOf(p).startsWith('buffet')) p.body.wakeUp(); }
   physStep(dt);
+  if (playing && !TUT && !DQ.blue) checkFouls(dt);   // after the robot and its arm have moved this frame
   if (TUT && state === 'play') stepTut(dt);
   // HUD
   const m = Math.floor(T / 60), sec = Math.floor(T % 60);
@@ -2478,6 +2631,7 @@ function update(dt) {
   if (state === 'play' && sc > CROWD.last) cheer(Math.min(1, 0.35 + (sc - CROWD.last) / 40)); CROWD.last = sc;   // your points bring the crowd to its feet
   if (playing && elapsed > 5) { pace = Math.max(0, sc) / (elapsed * 5); diff = lerp(diff, clamp(pace * 2, 0, 2), 1 - Math.exp(-dt / 3)); } setScore($('score'), sc);
   if (toastT > 0) { toastT -= dt; if (toastT <= 0) $('toast').className = ''; }
+  if (cautT > 0) { cautT -= dt; if (cautT <= 0 || state !== 'play') { cautT = 0; $('caution').className = ''; } }
   // camera
   const f = fwd(R.h); let want, look;
   const far = camera.aspect < 1 ? 1.55 : 1;
@@ -2491,11 +2645,11 @@ function update(dt) {
   camPos.lerp(want, k); camLook.lerp(look, k); camera.position.copy(camPos); camera.lookAt(camLook);
 }
 function endMatch() {
-  state = 'end'; auto = null; penT = 0; $('banner').style.display = 'none'; $('pen').style.display = 'none'; $('toast').className = '';
+  state = 'end'; auto = null; penT = 0; $('banner').style.display = 'none'; $('pen').style.display = 'none'; $('pen').classList.remove('dq'); $('toast').className = ''; $('caution').className = '';
   const r = score();
   $('endScore').textContent = r.total + ' pts';
   try { if (r.total > best) { localStorage.setItem('b2b-best', r.total); best = r.total; } } catch (e) {}
-  $('endSub').textContent = 'Other teams: ' + RIVALS.map(q => `${NM(q)} ${score(q).total}`).join(' · ') + '. Seeding rank uses your average match score, so consistency wins.';
+  $('endSub').textContent = (DQ.blue ? `Disqualified: ${DQ.blue}. A disqualified team scores zero for the match. ` : '') + 'Other teams: ' + RIVALS.map(q => `${NM(q)} ${score(q).total}`).join(' · ') + '. Seeding rank uses your average match score, so consistency wins.';
   const tb = $('endRows'); tb.innerHTML = '';
   if (!r.rows.length) { const tr = document.createElement('tr'); tr.innerHTML = '<td>No scoring tasks completed</td><td></td><td class="r">0</td>'; tb.appendChild(tr); }
   for (const [l, n, p] of r.rows) { const tr = document.createElement('tr'); [l, n, p].forEach((v, i) => { const td = document.createElement('td'); td.textContent = v; if (i) td.className = 'r'; tr.appendChild(td); }); tb.appendChild(tr); }
@@ -2616,7 +2770,7 @@ window.__game = {
   sim: n => { for (let i = 0; i < n; i++) update(0.05); }, go: () => { state = 'play'; $('start').style.display = 'none'; $('banner').style.display = 'none'; },
   tp: teleport, cam: (x, y, z) => { camOverride = [x, y, z]; }, press: k => { edge[k] = true; keys[k] = true; setTimeout(() => keys[k] = false, 60); }, hold: (k, v) => keys[k] = v,
   qca, elapsed: () => elapsed, BOTS, COL, R, robot, S, score, PLATES, CUPS, PIECES, BUFFET, TABLES, zoneOf, countIn, vineFruit, world,
-  state: () => state, setT: v => T = v, startDemo, idle: v => idleAt = performance.now() - v * 1000, plan, findTarget, startAuto
+  state: () => state, setT: v => T = v, fouls: () => ({ DQ: Object.assign({}, DQ), penN, penT, caution: $('caution').className + ' ' + $('caution').textContent, prompt: $('prompt').textContent }), BUFFET, REG, startDemo, idle: v => idleAt = performance.now() - v * 1000, plan, findTarget, startAuto
 };
 try { if (sessionStorage.getItem('b2b-auto')) { sessionStorage.removeItem('b2b-auto'); startMatch(); } } catch (e) {}   // "Play a match" from the tutorial
 loop();
