@@ -458,7 +458,6 @@ body.glass #sTitle,body.glass #sSub{background:rgba(255,255,255,.08);border-colo
     <table><tbody>
       <tr><td><b>20-second penalty</b>, each time: controller to the referee, robot idle for 20 s</td><td class="r"></td></tr>
       <tr><td>Picking up or pushing another team's plate or cup</td><td class="r">20 s</td></tr>
-      <tr><td>Pushing two cups at the same time</td><td class="r">20 s</td></tr>
       <tr><td>Knocking another team's finished dish out of scoring</td><td class="r">20 s</td></tr>
       <tr><td><b>Disqualification</b>: zero points for the match</td><td class="r"></td></tr>
       <tr><td>Driving into or blocking another team's Robot Start Area</td><td class="r">DQ</td></tr>
@@ -2006,7 +2005,7 @@ function checkFouls(dt) {
     }
   }
   // the plow controls whatever it pushes: one plate and one cup at a time, and only your own colour
-  { const c = Math.cos(R.h), s = Math.sin(R.h), v = (R.wl + R.wr) / 2, own = { plate: [], cup: [] }, inP = { plate: 0, cup: 0 }, near = { plate: 0, cup: 0 }, held = { plate: robot.plate ? 1 : 0, cup: 0 };
+  { const c = Math.cos(R.h), s = Math.sin(R.h), v = (R.wl + R.wr) / 2;
     for (const [kind, list] of [['plate', PLATES], ['cup', CUPS]]) for (const o of list) {
       if (o.loc !== 'phys' || o.fly || o.g.parent !== scene) { o._ctl = 0; continue; }
       const pos = o.g.position, dx = pos.x - R.x, dz = pos.z - R.z, lx = dx * c - dz * s, lz = dx * s + dz * c;
@@ -2020,14 +2019,8 @@ function checkFouls(dt) {
         else if (ahead) caution('foe' + kind, `${what} ahead. Pushing another team's dishware is a 20-second penalty`);
         continue;
       }
-      if (o._ctl > 0.6) own[kind].push(o);
-      if (inPlow && v > 3) inP[kind]++; else if (ahead) near[kind]++;   // only while driving into them
     }
-    for (const kind of ['cup']) {   // pushing several plates at once is allowed
-      if (own[kind].length + held[kind] >= 2) { own[kind].forEach(o => o._ctl = 0); penalty20(`controlled two ${kind}s at once`); return; }
-      if (inP[kind] + held[kind] >= 2) caution('two' + kind, held[kind] ? `You're holding a ${kind}: pushing another one too is a 20-second penalty` : `Two ${kind}s in your plow! Pushing both at the same time is a 20-second penalty`, 2);
-      else if (inP[kind] + near[kind] + held[kind] >= 2) caution('two' + kind, held[kind] ? `A ${kind} ahead while you hold one. Controlling two at once is a 20-second penalty` : `Two ${kind}s in front of your plow. Push them one at a time: two at once is a 20-second penalty`);
-    }
+    // pushing several of your own plates or cups at once is allowed
   }
   // reaching over a Dining Room wall
   const legalDoor = doorBand(R.z) && Math.abs(tz) > 14 && Math.abs(tz) < 44 && Math.abs(R.x) < 86;
