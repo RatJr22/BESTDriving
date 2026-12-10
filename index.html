@@ -362,7 +362,7 @@ body.glass #sTitle,body.glass #sSub{background:rgba(255,255,255,.08);border-colo
       <label class="srow"><span>Camera zoom<small>50% shows more of the field, 500% zooms right in</small></span><input type="range" id="sZoom" min="50" max="500" step="10"><output id="sZoomO">100%</output></label>
       <label class="srow"><span>Starting camera<small>The camera button still switches it during a match</small></span><select id="sCam"><option value="0">Chase</option><option value="1">Driver</option><option value="2">Overhead</option></select></label>
       <label class="srow"><span>Controller only<small>Only a game controller drives the robot. Turn off to allow keyboard, mouse and touch controls</small></span><input type="checkbox" id="sCtrl"></label>
-      <label class="srow"><span>Keep screen awake<small>Stops the iPad or laptop from dimming and locking while the game is open</small></span><input type="checkbox" id="sAwake"></label>
+      <label class="srow"><span>Keep screen awake<small>Stops the iPad or laptop from dimming and locking while the game is open. <b id="sAwakeS" style="color:#86efac;font-weight:700"></b></small></span><input type="checkbox" id="sAwake"></label>
       <label class="srow"><span>Graphics<small>Low runs smoother on slower devices</small></span><select id="sGfx"><option value="high">High</option><option value="low">Low</option></select></label>
       <label class="srow"><span>UI size<small>Scales every panel, button and menu (applies when you let go)</small></span><input type="range" id="sUiSz" min="50" max="250" step="10"><output id="sUiSzO">100%</output></label>
       <label class="srow"><span>Guide size<small>The button prompt and the control strip along the bottom</small></span><input type="range" id="sGuide" min="50" max="500" step="10"><output id="sGuideO">300%</output></label>
@@ -2501,22 +2501,42 @@ $('tutPlay').onclick = () => { try { sessionStorage.setItem('b2b-auto', '1'); } 
 /* ---------------- Settings: the cog on the start screen, saved on this device ---------------- */
 /* ---------------- Keep the screen awake (a tablet showing the game at an event): the Screen Wake Lock where the browser has it, plus
    a tiny silent looping video, the trick iPads also respond to. Browsers only allow both after a tap or key, so they start on the first input ---------------- */
-const AWAKE = { lock: null, vid: null };
+const AWAKE = { lock: null, vid: null, lockErr: '', vidOK: false };
 const AWAKE_MP4 = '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', AWAKE_WEBM = 'GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQJChYECGFOAZwEAAAAAAAKyEU2bdLpNu4tTq4QVSalmU6yBoU27i1OrhBZUrmtTrIHYTbuMU6uEElTDZ1OsggEeTbuMU6uEHFO7a1OsggKc7AEAAAAAAABZAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAVSalmsirXsYMPQkBNgI1MYXZmNjAuMTYuMTAwV0GNTGF2ZjYwLjE2LjEwMESJiECfQAAAAAAAFlSua8GuAQAAAAAAADjXgQFzxYiAS5QiD9rvP5yBACK1nIN1bmSIgQCGhVZfVlA4g4EBI+ODhAvrwgDgibCBELqBEJqBAhJUw2f8c3OgY8CAZ8iaRaOHRU5DT0RFUkSHjUxhdmY2MC4xNi4xMDBzc9ZjwItjxYiAS5QiD9rvP2fIoUWjh0VOQ09ERVJEh5RMYXZjNjAuMzEuMTAyIGxpYnZweGfIoUWjiERVUkFUSU9ORIeTMDA6MDA6MDIuMDAwMDAwMDAwAB9DtnVA9+eBAKOjgQAAgBACAJ0BKhAAEAAARwiFhYiFhIgCAgAMDWAA/v+rUICjlYEAyACxAQABEBAAGAAYWC/0AAgAAKOVgQGQALEBAAEQEAAYABhYL/QACAAAo5WBAlgAsQEAARAQABgAGFgv9AAIAACjlYEDIACxAQABEBAAGAAYWC/0AAgAAKOVgQPoALEBAAEQEAAYABhYL/QACAAAo5WBBLAAsQEAARAQABgAGFgv9AAIAACjlYEFeACxAQABEBAUYABhYL/QACAAAKOVgQZAALEBAAEQEAAYABhYL/QACAAAo5WBBwgAsQEAARAQABgAGFgv9AAIAAAcU7trkbuPs4EAt4r3gQHxggGf8IED';
-function keepAwake() {
-  if (typeof SET !== 'undefined' && SET.awake === false) return;
-  if ('wakeLock' in navigator && !AWAKE.lock && document.visibilityState === 'visible') navigator.wakeLock.request('screen').then(l => { AWAKE.lock = l; l.addEventListener('release', () => { AWAKE.lock = null; }); }).catch(() => {});
-  if (!AWAKE.vid) {
-    const v = document.createElement('video'); v.id = 'awake'; v.muted = true; v.loop = true; v.setAttribute('muted', ''); v.setAttribute('playsinline', ''); v.setAttribute('aria-hidden', 'true');
-    v.style.cssText = 'position:fixed;left:0;bottom:0;width:2px;height:2px;opacity:0.01;pointer-events:none;z-index:-1';
-    for (const [t, d] of [['video/mp4', AWAKE_MP4], ['video/webm', AWAKE_WEBM]]) { const src = document.createElement('source'); src.type = t; src.src = `data:${t};base64,${d}`; v.appendChild(src); }
-    document.body.appendChild(v); AWAKE.vid = v;
-  }
-  if (AWAKE.vid.paused) AWAKE.vid.play().catch(() => {});
+function awakeVideo() {   // a tiny looping video with a silent soundtrack; iPads keep the screen on while it plays with sound on
+  if (AWAKE.vid) return AWAKE.vid;
+  const v = document.createElement('video'); v.id = 'awake'; v.loop = true; v.title = 'Keep screen awake'; v.setAttribute('playsinline', ''); v.setAttribute('webkit-playsinline', ''); v.setAttribute('aria-hidden', 'true');
+  v.style.cssText = 'position:fixed;right:0;bottom:0;width:4px;height:4px;opacity:0.02;pointer-events:none;z-index:1';
+  for (const [t, d] of [['video/mp4', AWAKE_MP4], ['video/webm', AWAKE_WEBM]]) { const src = document.createElement('source'); src.type = t; src.src = `data:${t};base64,${d}`; v.appendChild(src); }
+  v.addEventListener('playing', () => { AWAKE.vidOK = true; awakeStatus(); }); v.addEventListener('pause', () => { AWAKE.vidOK = false; awakeStatus(); });
+  document.body.appendChild(v); return (AWAKE.vid = v);
 }
-function letSleep() { if (AWAKE.lock) { AWAKE.lock.release().catch(() => {}); AWAKE.lock = null; } if (AWAKE.vid) AWAKE.vid.pause(); }
-for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, () => keepAwake(), { capture: true, passive: true });
+function keepAwake(fromTap) {
+  if (typeof SET !== 'undefined' && SET.awake === false) return;
+  if (document.visibilityState !== 'visible') return;
+  if ('wakeLock' in navigator && !AWAKE.lock && !AWAKE.asking) {
+    AWAKE.asking = true;
+    navigator.wakeLock.request('screen').then(l => { AWAKE.lock = l; AWAKE.lockErr = ''; awakeStatus(); l.addEventListener('release', () => { AWAKE.lock = null; awakeStatus(); setTimeout(() => keepAwake(), 1000); }); })
+      .catch(e => { AWAKE.lockErr = (e && e.name) || 'blocked'; awakeStatus(); }).finally(() => { AWAKE.asking = false; });
+  }
+  const v = awakeVideo();
+  if (v.paused) {
+    if (fromTap) { v.muted = false; v.play().catch(() => { v.muted = true; v.play().catch(() => {}); }); }   // with sound on (silent track) is what iPads honour
+    else v.play().catch(() => { v.muted = true; v.play().catch(() => {}); });   // without a tap the browser may only allow it muted
+  } else if (fromTap && v.muted) { v.muted = false; }
+}
+function letSleep() { if (AWAKE.lock) { AWAKE.lock.release().catch(() => {}); AWAKE.lock = null; } if (AWAKE.vid) AWAKE.vid.pause(); awakeStatus(); }
+function awakeStatus() {   // shown under the setting, so you can see what is keeping the screen on
+  const el = document.getElementById('sAwakeS'); if (!el) return;
+  const on = typeof SET === 'undefined' || SET.awake !== false;
+  el.textContent = !on ? 'Off: the screen can dim and lock as usual'
+    : AWAKE.lock ? 'Active: the browser is holding the screen on (Wake Lock)'
+    : AWAKE.vidOK ? (AWAKE.vid && !AWAKE.vid.muted ? 'Active: silent video playing' : 'Partly active: silent video is muted, tap the screen once') + (AWAKE.lockErr ? ' · Wake Lock not allowed here' : '')
+    : 'Tap the screen once to turn it on';
+}
+for (const ev of ['pointerdown', 'keydown', 'touchend', 'click']) addEventListener(ev, () => keepAwake(true), { capture: true, passive: true });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });   // the lock drops when the tab is hidden
+setInterval(() => keepAwake(), 8000);   // keep trying: re-take the lock and restart the video if anything stopped them
 const SET = Object.assign({ uiSize: 100, guide: 300, zoom: 100, vol: 100, crowd: true, rumble: true, cam: 1, gfx: 'high', mini: true, strip: true, ui: 'solid', bg: 'arena', roles: true, title: '', sub: '', awake: true, ctrlOnly: true }, (() => { try { return JSON.parse(localStorage.getItem('b2b-settings')) || {}; } catch (e) { return {}; } })());
 function applySettings() {
   try { localStorage.setItem('b2b-settings', JSON.stringify(SET)); } catch (e) {}
@@ -2531,7 +2551,7 @@ function applySettings() {
   SET.zoom = clamp(+SET.zoom || 100, 50, 500); $('sZoomO').textContent = SET.zoom + '%'; camera.zoom = SET.zoom / 100; camera.updateProjectionMatrix();
   document.body.classList.toggle('glass', SET.ui === 'glass');
   applyBg(SET.bg);
-  if (typeof keepAwake === 'function') { if (SET.awake === false) letSleep(); else keepAwake(); }
+  if (typeof keepAwake === 'function') { if (SET.awake === false) letSleep(); else keepAwake(); awakeStatus(); }
   $('title').dataset.t = $('dHead').textContent = (SET.title || '').trim() || 'BEST Robotics 2026 • Byte to Byte';
   $('subtitle').textContent = (SET.sub || '').trim() || 'CultivATE • Team #2308';
   fitTitle();
@@ -3070,7 +3090,7 @@ window.__game = {
   sim: n => { for (let i = 0; i < n; i++) update(0.05); }, go: () => { state = 'play'; $('start').style.display = 'none'; $('banner').style.display = 'none'; },
   tp: teleport, cam: (x, y, z) => { camOverride = [x, y, z]; }, press: k => { edge[k] = true; keys[k] = true; setTimeout(() => keys[k] = false, 60); }, hold: (k, v) => keys[k] = v,
   qca, elapsed: () => elapsed, BOTS, COL, R, robot, S, score, PLATES, CUPS, PIECES, BUFFET, TABLES, zoneOf, countIn, vineFruit, world,
-  state: () => state, setT: v => T = v, awake: () => ({ lock: !!AWAKE.lock, video: AWAKE.vid ? !AWAKE.vid.paused : false }), doorAnim: () => DOORA && DOORA.phase, rinfo: () => renderer.info.render.calls, door: k => doorAngle(S.blue.doors[k]), mag: () => MAG ? (MAG === S.blue.doors.fridge ? 'fridge' : MAG === S.blue.doors.bread ? 'bread' : 'other') : '', handle: k => handleAt(S.blue.doors[k], new THREE.Vector3()), fouls: () => ({ DQ: Object.assign({}, DQ), penN, penT, caution: $('caution').className + ' ' + $('caution').textContent, prompt: $('prompt').textContent }), BUFFET, REG, startDemo, idle: v => idleAt = performance.now() - v * 1000, plan, findTarget, startAuto
+  state: () => state, setT: v => T = v, awake: () => ({ lock: !!AWAKE.lock, video: AWAKE.vid ? !AWAKE.vid.paused : false, muted: AWAKE.vid ? AWAKE.vid.muted : null, status: (document.getElementById('sAwakeS') || {}).textContent }), doorAnim: () => DOORA && DOORA.phase, rinfo: () => renderer.info.render.calls, door: k => doorAngle(S.blue.doors[k]), mag: () => MAG ? (MAG === S.blue.doors.fridge ? 'fridge' : MAG === S.blue.doors.bread ? 'bread' : 'other') : '', handle: k => handleAt(S.blue.doors[k], new THREE.Vector3()), fouls: () => ({ DQ: Object.assign({}, DQ), penN, penT, caution: $('caution').className + ' ' + $('caution').textContent, prompt: $('prompt').textContent }), BUFFET, REG, startDemo, idle: v => idleAt = performance.now() - v * 1000, plan, findTarget, startAuto
 };
 try { if (sessionStorage.getItem('b2b-auto')) { sessionStorage.removeItem('b2b-auto'); startMatch(); } } catch (e) {}   // "Play a match" from the tutorial
 loop();
