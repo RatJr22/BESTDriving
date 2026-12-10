@@ -285,12 +285,11 @@ body.glass #demo .dPress{border-radius:14px;-webkit-backdrop-filter:blur(8px);ba
 @media (prefers-reduced-motion:reduce){#demo .dPress,#demo .dTag::before,#demo .dCap.in{animation:none}}
 #sTitle,#sSub{font:600 14px Barlow,system-ui;color:var(--ink);background:var(--tile);border:2px solid var(--line);padding:6px 8px;min-height:36px;width:min(220px,42vw)}
 body.glass #sTitle,body.glass #sSub{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22);border-radius:10px}
-/* the bottom prompt and the control strip at 3x size, readable from across the room */
-#prompt,body.touch #prompt{font-size:42px;padding:16px 30px;width:max-content;max-width:96vw;line-height:1.2}
-#prompt .gb,#prompt .gp{min-width:60px;height:60px;padding:0 15px;font-size:36px;margin-right:15px;vertical-align:-12px}
-#keys{font-size:36px;padding:10px 20px;gap:10px 40px;justify-content:center}
-#keys .gb,#keys .gp{min-width:60px;height:60px;padding:0 15px;font-size:36px;margin-right:12px;vertical-align:-12px}
-#keys .st{margin-left:0;flex-basis:100%;text-align:center;white-space:normal;font-size:30px}
+/* the bottom prompt and the control strip, sized by Settings → Guide size (--gs, 3 = 300%); Settings → UI size zooms every panel (--ui) */
+#prompt,body.touch #prompt{font-size:calc(14px * var(--gs,3));padding:calc(5.3px * var(--gs,3)) calc(10px * var(--gs,3));width:max-content;max-width:calc(96vw / var(--ui,1));line-height:1.2}
+#prompt .gb,#prompt .gp,#keys .gb,#keys .gp{min-width:calc(20px * var(--gs,3));height:calc(20px * var(--gs,3));padding:0 calc(5px * var(--gs,3));font-size:calc(12px * var(--gs,3));margin-right:calc(4.5px * var(--gs,3));vertical-align:calc(-4px * var(--gs,3))}
+#keys{font-size:calc(12px * var(--gs,3));padding:calc(3.3px * var(--gs,3)) calc(6.7px * var(--gs,3));gap:calc(3.3px * var(--gs,3)) calc(13px * var(--gs,3));justify-content:center}
+#keys .st{margin-left:0;flex-basis:100%;text-align:center;white-space:normal;font-size:calc(10px * var(--gs,3))}
 </style>
 </head>
 <body>
@@ -360,10 +359,13 @@ body.glass #sTitle,body.glass #sSub{background:rgba(255,255,255,.08);border-colo
       <label class="srow"><span>Sound volume<small>Beeps, buzzers and the crowd</small></span><input type="range" id="sVol" min="0" max="100" step="5"><output id="sVolO">100%</output></label>
       <label class="srow"><span>Crowd noise<small>The roar from the stands when points go up</small></span><input type="checkbox" id="sCrowd"></label>
       <label class="srow"><span>Controller rumble<small>Vibration on fouls and big scores</small></span><input type="checkbox" id="sRumble"></label>
+      <label class="srow"><span>Camera zoom<small>50% shows more of the field, 500% zooms right in</small></span><input type="range" id="sZoom" min="50" max="500" step="10"><output id="sZoomO">100%</output></label>
       <label class="srow"><span>Starting camera<small>The camera button still switches it during a match</small></span><select id="sCam"><option value="0">Chase</option><option value="1">Driver</option><option value="2">Overhead</option></select></label>
       <label class="srow"><span>Controller only<small>Only a game controller drives the robot. Turn off to allow keyboard, mouse and touch controls</small></span><input type="checkbox" id="sCtrl"></label>
       <label class="srow"><span>Keep screen awake<small>Stops the iPad or laptop from dimming and locking while the game is open</small></span><input type="checkbox" id="sAwake"></label>
       <label class="srow"><span>Graphics<small>Low runs smoother on slower devices</small></span><select id="sGfx"><option value="high">High</option><option value="low">Low</option></select></label>
+      <label class="srow"><span>UI size<small>Scales every panel, button and menu (applies when you let go)</small></span><input type="range" id="sUiSz" min="50" max="250" step="10"><output id="sUiSzO">100%</output></label>
+      <label class="srow"><span>Guide size<small>The button prompt and the control strip along the bottom</small></span><input type="range" id="sGuide" min="50" max="500" step="10"><output id="sGuideO">300%</output></label>
       <label class="srow"><span>UI style<small>Solid tiles, or see-through frosted glass</small></span><select id="sUi"><option value="solid">Solid</option><option value="glass">Glass</option></select></label>
       <label class="srow"><span>Background<small>What surrounds the field</small></span><select id="sBg"><option value="arena">Coliseum arena</option><option value="outdoor">Outdoor field</option><option value="studio">Studio</option><option value="night">Night sky</option></select></label>
       <label class="srow"><span>Team strategies<small>Each rival colour plays its own way: Green scores autonomous meals, Red fills its shelf and buffet, Blue tends its garden, Yellow rushes sandwiches. Off: every rival just cooks meals.</small></span><input type="checkbox" id="sRoles"></label>
@@ -2471,7 +2473,7 @@ function stepTut(dt) {
   }
 }
 const _sp = new THREE.Vector3();
-function toScreen(x, y, z) { _sp.set(x, y, z).project(camera); return _sp.z > 1 ? null : { x: (_sp.x + 1) / 2 * innerWidth, y: (1 - _sp.y) / 2 * innerHeight }; }
+function toScreen(x, y, z) { _sp.set(x, y, z).project(camera); const uz = (SET.uiSize || 100) / 100; return _sp.z > 1 ? null : { x: (_sp.x + 1) / 2 * innerWidth / uz, y: (1 - _sp.y) / 2 * innerHeight / uz }; }
 function spotlight(list) {   // one soft-edged hole in the dark layer that covers every listed spot
   const cs = [];
   for (const [x, y, z, r] of list) {
@@ -2515,7 +2517,7 @@ function keepAwake() {
 function letSleep() { if (AWAKE.lock) { AWAKE.lock.release().catch(() => {}); AWAKE.lock = null; } if (AWAKE.vid) AWAKE.vid.pause(); }
 for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, () => keepAwake(), { capture: true, passive: true });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });   // the lock drops when the tab is hidden
-const SET = Object.assign({ vol: 100, crowd: true, rumble: true, cam: 1, gfx: 'high', mini: true, strip: true, ui: 'solid', bg: 'arena', roles: true, title: '', sub: '', awake: true, ctrlOnly: true }, (() => { try { return JSON.parse(localStorage.getItem('b2b-settings')) || {}; } catch (e) { return {}; } })());
+const SET = Object.assign({ uiSize: 100, guide: 300, zoom: 100, vol: 100, crowd: true, rumble: true, cam: 1, gfx: 'high', mini: true, strip: true, ui: 'solid', bg: 'arena', roles: true, title: '', sub: '', awake: true, ctrlOnly: true }, (() => { try { return JSON.parse(localStorage.getItem('b2b-settings')) || {}; } catch (e) { return {}; } })());
 function applySettings() {
   try { localStorage.setItem('b2b-settings', JSON.stringify(SET)); } catch (e) {}
   renderer.setPixelRatio(SET.gfx === 'low' ? 1 : Math.min(devicePixelRatio, MOBILE ? 1.5 : 2)); renderer.setSize(innerWidth, innerHeight);
@@ -2523,6 +2525,10 @@ function applySettings() {
   $('keys').style.display = SET.strip ? '' : 'none';
   if (state === 'menu') { camMode = SET.cam; $('camBtn').textContent = CAMS[camMode]; }
   $('sVolO').textContent = SET.vol + '%';
+  SET.uiSize = clamp(+SET.uiSize || 100, 50, 250); SET.guide = clamp(+SET.guide || 300, 50, 500);
+  { const root = document.documentElement, z = SET.uiSize / 100; root.style.zoom = z; $('view').style.zoom = 1 / z; root.style.setProperty('--ui', z); root.style.setProperty('--gs', SET.guide / 100); }
+  $('sUiSzO').textContent = SET.uiSize + '%'; $('sGuideO').textContent = SET.guide + '%'; if (typeof placePrompt === 'function') placePrompt();
+  SET.zoom = clamp(+SET.zoom || 100, 50, 500); $('sZoomO').textContent = SET.zoom + '%'; camera.zoom = SET.zoom / 100; camera.updateProjectionMatrix();
   document.body.classList.toggle('glass', SET.ui === 'glass');
   applyBg(SET.bg);
   if (typeof keepAwake === 'function') { if (SET.awake === false) letSleep(); else keepAwake(); }
@@ -2532,7 +2538,7 @@ function applySettings() {
 }
 function setOpen() { return $('settings').style.display === 'flex'; }
 function openSettings() {
-  $('sVol').value = SET.vol; $('sCrowd').checked = SET.crowd; $('sRumble').checked = SET.rumble; $('sCam').value = SET.cam; $('sGfx').value = SET.gfx; $('sMini').checked = SET.mini; $('sStrip').checked = SET.strip; $('sUi').value = SET.ui; $('sBg').value = SET.bg; $('sRoles').checked = SET.roles !== false; $('sAwake').checked = SET.awake !== false; $('sCtrl').checked = SET.ctrlOnly !== false; $('sTitle').value = SET.title || ''; $('sSub').value = SET.sub || '';
+  $('sVol').value = SET.vol; $('sZoom').value = SET.zoom; $('sUiSz').value = SET.uiSize; $('sGuide').value = SET.guide; $('sCrowd').checked = SET.crowd; $('sRumble').checked = SET.rumble; $('sCam').value = SET.cam; $('sGfx').value = SET.gfx; $('sMini').checked = SET.mini; $('sStrip').checked = SET.strip; $('sUi').value = SET.ui; $('sBg').value = SET.bg; $('sRoles').checked = SET.roles !== false; $('sAwake').checked = SET.awake !== false; $('sCtrl').checked = SET.ctrlOnly !== false; $('sTitle').value = SET.title || ''; $('sSub').value = SET.sub || '';
   $('sBest').textContent = best ? best + ' points' : 'None saved yet'; $('sReset').disabled = !best; $('sReset').textContent = 'Reset';
   $('settings').style.display = 'flex'; $('setClose').focus();
   for (const k in edge) edge[k] = false;   // the key that opened the menu must not also start the match
@@ -2540,6 +2546,10 @@ function openSettings() {
 function closeSettings() { $('settings').style.display = 'none'; (state === 'pause' ? $('pSet') : $('setBtn')).focus(); for (const k in edge) edge[k] = false; }
 $('setBtn').onclick = openSettings; $('setClose').onclick = closeSettings;
 $('sVol').oninput = e => { SET.vol = +e.target.value; applySettings(); };
+$('sZoom').oninput = e => { SET.zoom = +e.target.value; applySettings(); };
+$('sUiSz').oninput = e => { $('sUiSzO').textContent = e.target.value + '%'; };
+$('sUiSz').onchange = e => { SET.uiSize = +e.target.value; applySettings(); };
+$('sGuide').oninput = e => { SET.guide = +e.target.value; applySettings(); };
 $('sVol').onchange = () => { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} beep(660, .12); };
 $('sCrowd').onchange = e => { SET.crowd = e.target.checked; applySettings(); };
 $('sRumble').onchange = e => { SET.rumble = e.target.checked; applySettings(); if (SET.rumble) rumble(150, 0.5); };
