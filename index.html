@@ -314,8 +314,6 @@ body.glass #sTitle,body.glass #sSub{background:rgba(255,255,255,.08);border-colo
   <span><i class="gp" data-g="RB">RB</i><i class="gp" data-g="RT">RT</i>arm</span>
   <span><i class="gp" data-g="LB">LB</i><i class="gp" data-g="LT">LT</i>claw</span>
   <span><i class="gb" data-g="A">A</i>use</span>
-  <span><i class="gb" data-g="X">X</i>cup</span>
-  <span><i class="gb" data-g="B">B</i>drop</span>
   <span><i class="gb" data-g="Y">Y</i>auto</span>
   <span><i class="gp" data-g="BACK">BACK</i>cam</span>
   <span class="st" id="padLine">Plug in a controller and press a button</span>
@@ -330,8 +328,7 @@ body.glass #sTitle,body.glass #sSub{background:rgba(255,255,255,.08);border-colo
 <div id="lb" class="tb"><button data-k="LB">Claw open</button><button data-k="LT">Claw close</button></div>
 <div id="rb" class="tb"><button data-k="RB">Arm up</button><button data-k="RT">Arm down</button></div>
 <div id="mb">
-  <button data-k="A">Use</button><button data-k="X">Cup</button>
-  <button data-k="B">Drop</button><button data-k="Y">Auto</button>
+  <button data-k="A">Use</button><button data-k="Y">Auto</button>
 </div>
 
 <div id="start" class="overlay">
@@ -374,7 +371,7 @@ body.glass #sTitle,body.glass #sSub{background:rgba(255,255,255,.08);border-colo
   <div class="card">
     <div class="kicker">Tutorial complete</div>
     <h1>You're ready!</h1>
-    <div class="sub">You drove, turned, worked the arm, grabbed a plate, stacked grain on it, opened the fridge and found the pause menu. A real match lasts 3 minutes against three computer teams, and everything else (meals, drinks, bonuses) is in How to play and Rules on the pause menu.</div>
+    <div class="sub">You drove, turned, worked the arm, pushed a plate with the plow, pulled grain down for the plow, opened the fridge with the magnet and found the pause menu. A real match lasts 3 minutes against three computer teams, and everything else (meals, drinks, bonuses) is in How to play and Rules on the pause menu.</div>
     <button class="go" id="tutPlay">Play a match</button><button class="tutb" id="tutMenu">Back to menu</button>
   </div>
 </div>
@@ -427,8 +424,8 @@ body.glass #sTitle,body.glass #sSub{background:rgba(255,255,255,.08);border-colo
     <div class="grid">
       <div id="drvHow"></div>
       <div><b>Arm and claw</b><i class="gp" data-g="RB">RB</i>arm up · <i class="gp" data-g="RT">RT</i>arm down<br><i class="gp" data-g="LB">LB</i>claw open · <i class="gp" data-g="LT">LT</i>claw close<br>With a keyboard, the mouse wheel moves the arm, left click closes the claw and right click opens it.</div>
-      <div><b>Buttons</b><i class="gb" data-g="A">A</i>use a station / pick up (hold to crank the drone)<br><i class="gb" data-g="X">X</i>cup onto plate · <i class="gb" data-g="B">B</i>set down<br><i class="gb" data-g="Y">Y</i>autonomous · <i class="gp" data-g="BACK">BACK</i>camera · <i class="gp" data-g="START">START</i>pause</div>
-      <div><b>Make meals</b>Grab a plate of your colour by its stem, then collect ingredients onto it. Grain on the bottom with three other kinds makes a pizza; grain, all four others and grain on top makes a sandwich. Any two kinds is a salad.</div>
+      <div><b>Buttons</b><i class="gb" data-g="A">A</i>use a station: pull an ingredient or water ball down to the floor, turn the valve, press the tray button (hold to crank the drone)<br><i class="gb" data-g="Y">Y</i>autonomous (with a meal on a plate in the claw) · <i class="gp" data-g="BACK">BACK</i>camera · <i class="gp" data-g="START">START</i>pause</div>
+      <div><b>Make meals</b>The claw pulls ingredients out of the stations and drops them on the floor, and the plow pushes them, plus your plates and cups, around the field. Ingredients go onto a plate only while it stands on the floor: park a plate in front of the robot and the claw drops ingredients straight onto it, or press A on its stem to stack one from your plow. The claw can pick a plate up by its stem, but nothing can be stacked on it while it's held. Or push everything into your Robot Start Area and your spotter builds meals in the Quality Check Area. Grain on the bottom with three other kinds makes a pizza; grain, all four others and grain on top makes a sandwich. Any two kinds is a salad.</div>
     </div>
     <ul class="tips">
       <li>Watch the prompt at the bottom of the screen: it tells you what the use button will do right now.</li>
@@ -459,8 +456,8 @@ body.glass #sTitle,body.glass #sSub{background:rgba(255,255,255,.08);border-colo
     <h2 style="font:800 26px 'Barlow Condensed',system-ui;margin:18px 0 6px;color:#fff">Fouls</h2>
     <table><tbody>
       <tr><td><b>20-second penalty</b>, each time: controller to the referee, robot idle for 20 s</td><td class="r"></td></tr>
-      <tr><td>Picking up another team's plate or cup</td><td class="r">20 s</td></tr>
-      <tr><td>Controlling two plates or two cups at once</td><td class="r">20 s</td></tr>
+      <tr><td>Picking up or pushing another team's plate or cup</td><td class="r">20 s</td></tr>
+      <tr><td>Controlling two plates (in the claw or the plow) or two cups at the same time</td><td class="r">20 s</td></tr>
       <tr><td>Knocking another team's finished dish out of scoring</td><td class="r">20 s</td></tr>
       <tr><td><b>Disqualification</b>: zero points for the match</td><td class="r"></td></tr>
       <tr><td>Driving into or blocking another team's Robot Start Area</td><td class="r">DQ</td></tr>
@@ -735,21 +732,27 @@ function stepCrowd(dt) {
 }
 
 const VENUE = new THREE.Group(); scene.add(VENUE);   // the coliseum background (can be swapped in Settings)
-/* ---------------- Venue: inside a historic Texas livestock coliseum (styled after Fair Park Coliseum, Dallas) ----------------
-   concrete arena floor, dasher wall, a bowl of tiered seating, brick walls with clerestory windows, arched steel roof trusses, hanging lights */
+/* ---------------- Venue: Fair Park Coliseum, Dallas, laid out from the event floor plan ----------------
+   an oval (stadium-shaped) arena floor inside a dasher wall: three competition fields (you play on Field 2), the team pits at the
+   south end, the big screen at the north end, Rookie Bowl pits, Admin, Compliance and Awards tables, and spectator seating rising
+   along both long sides; brick walls with clerestory windows and an arched roof on steel trusses */
 {
-  const AX = 620, AZ = 440, TIERS = 18, TD = 34, TR = 15, WALL = 48;
-  const BX = AX + 6 + TIERS * TD, BZ = AZ + 6 + TIERS * TD, EAVE = 560;
+  const S4 = 3.84, P = (px, py) => [(px - 590) * S4, (py - 418) * S4];   // floor-plan pixels → inches (24 ft fields; Field 2 is the origin)
+  const OX = 42, HW = 650, ZA = -376, ZB = 776;   // oval: centre line, half width, straight sides between ZA and ZB, round ends of radius HW
+  const TIERS = 16, TD = 34, TR = 15, WALL = 48;
+  const BXL = OX - HW - 6 - TIERS * TD - 90, BXR = OX + HW + 6 + TIERS * TD + 90, BZ0 = ZA - HW - 260, BZ1 = ZB + HW + 220, EAVE = 560;
+  const MX = (BXL + BXR) / 2, MZ = (BZ0 + BZ1) / 2, HX = (BXR - BXL) / 2, HZ = (BZ1 - BZ0) / 2;
   const MM = {};
   const vm = (c, r = 0.85, m = 0, e = 0) => MM[[c, r, m, e]] || (MM[[c, r, m, e]] = new THREE.MeshStandardMaterial({ color: c, roughness: r, metalness: m, emissive: e }));
   const V = (geo, m, x, y, z) => { const o = new THREE.Mesh(geo, m); o.position.set(x, y, z); VENUE.add(o); return o; };
   const _m4 = new THREE.Matrix4(), _vp = new THREE.Vector3(), _vs = new THREE.Vector3(), _vq = new THREE.Quaternion(), _ve = new THREE.Euler(), _vc = new THREE.Color();
-  const inst = (list, material) => {   // one draw call per kind of part
-    const im = new THREE.InstancedMesh(BOX, material, list.length); im.frustumCulled = false;
-    list.forEach((b, i) => { _vp.set(b[0], b[1], b[2]); _vs.set(b[3], b[4], b[5]); _vq.setFromEuler(_ve.set(b[6] || 0, 0, 0)); im.setMatrixAt(i, _m4.compose(_vp, _vq, _vs)); if (b[7] != null) im.setColorAt(i, _vc.set(b[7])); });
+  const inst = (list, material, geo = BOX) => {   // one draw call per kind of part: [x, y, z, sx, sy, sz, rotX, colour, rotY, rotZ]
+    const im = new THREE.InstancedMesh(geo, material, list.length); im.frustumCulled = false;
+    list.forEach((b, i) => { _vp.set(b[0], b[1], b[2]); _vs.set(b[3], b[4], b[5]); _vq.setFromEuler(_ve.set(b[6] || 0, b[8] || 0, b[9] || 0)); im.setMatrixAt(i, _m4.compose(_vp, _vq, _vs)); if (b[7] != null) im.setColorAt(i, _vc.set(b[7])); });
     VENUE.add(im); return im;
   };
   const box = (x0, x1, y0, y1, z0, z1, c) => { const a = Math.min(x0, x1), b = Math.max(x0, x1), d = Math.min(z0, z1), e = Math.max(z0, z1); return [(a + b) / 2, (y0 + y1) / 2, (d + e) / 2, b - a, y1 - y0, e - d, 0, c]; };
+  const seg = (x0, z0, x1, z1, y0, y1, t, c) => { const dx = x1 - x0, dz = z1 - z0; return [(x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2, Math.hypot(dx, dz) + 1, y1 - y0, t, 0, c, Math.atan2(-dz, dx)]; };
   // sealed concrete floor in 12 ft saw-cut slabs
   const conc = canvasTex(512, 512, (x, w, h) => {
     x.fillStyle = '#8e8a83'; x.fillRect(0, 0, w, h);
@@ -757,34 +760,43 @@ const VENUE = new THREE.Group(); scene.add(VENUE);   // the coliseum background 
     for (let i = 0; i < 6; i++) { x.fillStyle = Math.random() < .5 ? 'rgba(0,0,0,.035)' : 'rgba(255,255,255,.035)'; x.beginPath(); x.ellipse(Math.random() * w, Math.random() * h, 60 + Math.random() * 140, 30 + Math.random() * 90, Math.random() * 3, 0, 7); x.fill(); }
     x.fillStyle = 'rgba(30,28,25,.6)'; x.fillRect(0, 0, w, 3); x.fillRect(0, 0, 3, h);
   });
-  conc.wrapS = conc.wrapT = THREE.RepeatWrapping; conc.repeat.set(BX * 2 / 144, BZ * 2 / 144);
-  const fl = V(new THREE.PlaneGeometry(BX * 2, BZ * 2), new THREE.MeshStandardMaterial({ map: conc, roughness: 0.55, metalness: 0.05 }), 0, -0.06, 0);
+  conc.wrapS = conc.wrapT = THREE.RepeatWrapping; conc.repeat.set(HX * 2 / 144, HZ * 2 / 144);
+  const fl = V(new THREE.PlaneGeometry(HX * 2, HZ * 2), new THREE.MeshStandardMaterial({ map: conc, roughness: 0.55, metalness: 0.05 }), MX, -0.06, MZ);
   fl.rotation.x = -Math.PI / 2; fl.receiveShadow = SH;
-  // dasher wall with a cream cap rail, then 18 rows of seating rising on every side
-  const solid = [], seats = [], SEAT = [0x8c1d24, 0x801a21, 0x962229], pick = () => SEAT[Math.random() * 3 | 0];
+  // the oval dasher wall with a cream cap rail
+  const oval = [];
+  for (let i = 0; i <= 24; i++) { const a = Math.PI * i / 24; oval.push([OX + HW * Math.cos(a), ZB + HW * Math.sin(a)]); }       // south end
+  for (let i = 0; i <= 24; i++) { const a = Math.PI + Math.PI * i / 24; oval.push([OX + HW * Math.cos(a), ZA + HW * Math.sin(a)]); }   // north end
+  oval.push(oval[0]);
+  const solid = [];
+  for (let i = 0; i < oval.length - 1; i++) { const [x0, z0] = oval[i], [x1, z1] = oval[i + 1]; solid.push(seg(x0, z0, x1, z1, 0, WALL, 6, 0x34312d), seg(x0, z0, x1, z1, WALL, WALL + 3, 8, 0xd8cfbb)); }
+  // spectator seating rising along both long sides, split by aisles at the EXIT stairs
+  const seats = [], SEAT = [0x8c1d24, 0x801a21, 0x962229], pick = () => SEAT[Math.random() * 3 | 0];
+  const exitsZ = [218, 380, 547, 713].map(py => P(0, py)[1]);
   for (const s of [-1, 1]) {
-    solid.push(box(-AX - 6, AX + 6, 0, WALL, s * AZ, s * (AZ + 6), 0x34312d), box(-AX - 7, AX + 7, WALL, WALL + 3, s * (AZ - 1), s * (AZ + 7), 0xd8cfbb));
-    solid.push(box(s * AX, s * (AX + 6), 0, WALL, -AZ, AZ, 0x34312d), box(s * (AX - 1), s * (AX + 7), WALL, WALL + 3, -AZ, AZ, 0xd8cfbb));
     for (let t = 0; t < TIERS; t++) {
-      const d0 = 6 + t * TD, top = WALL + (t + 1) * TR, L = AX + d0 + TD, Ez = AZ + d0, c = t % 2 ? 0x75716a : 0x6d6963;
-      solid.push(box(-L, L, 0, top, s * (AZ + d0), s * (AZ + d0 + TD), c), box(s * (AX + d0), s * (AX + d0 + TD), 0, top, -Ez, Ez, c));
-      for (let x = -L + 20; x < L - 20; x += 168) seats.push(box(x, Math.min(x + 140, L - 20), top, top + 16, s * (AZ + d0 + TD - 24), s * (AZ + d0 + TD - 5), pick()));
-      for (let z = -Ez + 20; z < Ez - 20; z += 168) seats.push(box(s * (AX + d0 + TD - 24), s * (AX + d0 + TD - 5), top, top + 16, z, Math.min(z + 140, Ez - 20), pick()));
+      const x0 = OX + s * (HW + 6 + t * TD), x1 = x0 + s * TD, top = WALL + (t + 1) * TR, c = t % 2 ? 0x75716a : 0x6d6963;
+      solid.push(box(x0, x1, 0, top, ZA - 260, ZB + 260, c));
+      for (let z = ZA - 240; z < ZB + 240; z += 168) {
+        if (exitsZ.some(e => Math.abs(z + 70 - e) < 90)) continue;   // aisle down to an exit
+        seats.push(box(x1 - s * 24, x1 - s * 5, top, top + 16, z, Math.min(z + 140, ZB + 240), pick()));
+      }
     }
   }
   inst(solid, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 }));
   inst(seats, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.6 }));
-  // fans scattered through the seats, all facing the field
+  const signs = [];
+  for (const s of [-1, 1]) for (const z of exitsZ) signs.push(box(OX + s * (HW + 2), OX + s * (HW + 9), WALL + 8, WALL + 22, z - 14, z + 14, 0xd21f1f));
+  inst(signs, vm(0xffffff, 0.4, 0, 0x8a0f0f));
+  // fans scattered through the seats, all facing the floor
   const shirts = [0x2a62d8, 0xd2352d, 0xf0c21a, 0x2f9b4c, 0xffffff, 0x1f2937, 0x9ca3af, 0x7c3aed, 0xf97316, 0x0ea5e9, 0x16a34a, 0xbe123c];
   const skins = [0xf1c27d, 0xe0ac69, 0xc68642, 0x8d5524, 0xffdbac, 0x6b4423];
-  const occ = MOBILE ? 0.1 : 0.22;
+  const occ = MOBILE ? 0.12 : 0.26;
   for (const b of seats) {
-    const long = b[3] > b[5], len = long ? b[3] : b[5], n = Math.floor(len / 20);
-    const fx = long ? 0 : -Math.sign(b[0]), fz = long ? -Math.sign(b[2]) : 0;
+    const n = Math.floor(b[5] / 20), fx = -Math.sign(b[0] - OX);
     for (let i = 0; i < n; i++) {
       if (Math.random() > occ) continue;
-      const o = -len / 2 + 10 + i * 20;
-      CROWD.people.push({ x: b[0] + (long ? o : 0), y: b[1] + b[4] / 2, z: b[2] + (long ? 0 : o), yaw: Math.atan2(fx, fz), ph: Math.random() * 6.28, th: Math.random(), shirt: shirts[Math.random() * shirts.length | 0], skin: skins[Math.random() * skins.length | 0] });
+      CROWD.people.push({ x: b[0], y: b[1] + b[4] / 2, z: b[2] - b[5] / 2 + 10 + i * 20, yaw: Math.atan2(fx, 0), ph: Math.random() * 6.28, th: Math.random(), shirt: shirts[Math.random() * shirts.length | 0], skin: skins[Math.random() * skins.length | 0] });
     }
   }
   { const NP = CROWD.people.length, pm = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8 });
@@ -792,42 +804,87 @@ const VENUE = new THREE.Group(); scene.add(VENUE);   // the coliseum background 
     for (const m of [CROWD.torso, CROWD.head, CROWD.arms]) { m.frustumCulled = false; m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); VENUE.add(m); }
     CROWD.people.forEach((p, i) => { CROWD.torso.setColorAt(i, _vc.set(p.shirt)); CROWD.head.setColorAt(i, _vc.set(p.skin)); CROWD.arms.setColorAt(2 * i, _vc.set(p.shirt)); CROWD.arms.setColorAt(2 * i + 1, _vc.set(p.shirt)); });
     CROWD.dirty = true; }
-  // brick outer walls with a band of clerestory windows above the top row
+  // the floor, from the plan: Fields 1 and 3 beside yours, queue tape, pits, screen and the event tables
+  const props = [], tape = [], ppl = [];
+  const tapeBox = (cx, cz, w, d, c) => { tape.push(box(cx - w / 2, cx + w / 2, 0, 0.15, cz - d / 2, cz - d / 2 + 2, c), box(cx - w / 2, cx + w / 2, 0, 0.15, cz + d / 2 - 2, cz + d / 2, c), box(cx - w / 2, cx - w / 2 + 2, 0, 0.15, cz - d / 2, cz + d / 2, c), box(cx + w / 2 - 2, cx + w / 2, 0, 0.15, cz - d / 2, cz + d / 2, c)); };
+  const QUEUE = [[-161, -234, 0xf0c21a], [-50, -234, 0xf0c21a], [-211, -107, 0x2f9b4c], [-203, 84, 0x2a62d8], [-96, 192, 0xd2352d]];
+  for (const [fx, fz, mine] of [[0, 0, 1], [P(685, 0)[0], P(0, 322)[1], 0], [P(685, 0)[0], P(0, 492)[1], 0]]) {
+    for (const [dx, dz, c] of QUEUE) tapeBox(fx + dx, fz + dz, 56, 26, c);
+    if (mine) continue;
+    props.push(box(fx - 144, fx + 144, 0, 0.25, fz - 144, fz + 144, 0x52575f));   // carpet
+    for (const s of [-1, 1]) props.push(box(fx - 144, fx + 144, 0, 3.5, fz + s * 144 - 0.75, fz + s * 144 + 0.75, 0xe5e7eb), box(fx + s * 144 - 0.75, fx + s * 144 + 0.75, 0, 3.5, fz - 144, fz + 144, 0xe5e7eb));
+    for (const s of [-1, 1]) props.push(box(fx - 68, fx + 68, 0, 18, fz + s * 42 - 1.75, fz + s * 42 + 1.75, 0xa8805a), box(fx + s * 66 - 1.75, fx + s * 66 + 1.75, 0, 18, fz - 18, fz + 18, 0xa8805a));   // dining room walls
+    [[1, 1, 0x2a62d8], [-1, 1, 0xd2352d], [1, -1, 0xf0c21a], [-1, -1, 0x2f9b4c]].forEach(([sx, sz, c]) => { props.push(box(fx + sx * 6, fx + sx * 72, 0, 14, fz + sz * 44, fz + sz * 58, c), box(fx + sx * 133, fx + sx * 143, 0, 7, fz + sz * 2, fz + sz * 47, c), box(fx + sx * 108, fx + sx * 140, 0, 2, fz + sz * 108, fz + sz * 140, c)); });
+  }
+  const table = (cx, cz, w, d, skirt, rot = 0) => { const t = box(cx - w / 2, cx + w / 2, 28, 30, cz - d / 2, cz + d / 2, 0xe5e7eb); t[8] = rot; props.push(t); const k = box(cx - w / 2 + 1, cx + w / 2 - 1, 0, 28, cz - d / 2 + 1, cz + d / 2 - 1, skirt); k[8] = rot; props.push(k); };
+  const SH_ = [0x2a62d8, 0xd2352d, 0xf0c21a, 0x2f9b4c, 0x1f2937, 0xffffff, 0x7c3aed, 0xf97316];
+  const human = (x, z) => { const c = SH_[Math.random() * SH_.length | 0], k = skins[Math.random() * skins.length | 0]; ppl.push(box(x - 7, x + 7, 30, 56, z - 4, z + 4, c), box(x - 3, x + 3, 0, 30, z - 3, z + 3, 0x1f2a44), box(x - 4, x + 4, 56, 65, z - 4, z + 4, k)); };
+  // the pits: four rows of team tables at the south end
+  for (const py of [607, 641, 676, 711]) for (let i = 0; i < 12; i++) {
+    const [x, z] = P(466 + i * 23.4 + (i > 5 ? 4 : 0), py); table(x, z, 30, 60, 0x1d4ed8);
+    if (Math.random() < 0.6) props.push(box(x - 9, x + 9, 30, 30 + 10 + Math.random() * 14, z - 12, z + 12, [0xd9c7a6, 0x9ca3af, 0x3f3f46][Math.random() * 3 | 0]));   // robot or toolbox on the table
+    if (Math.random() < 0.55) human(x + 26, z - 20 + Math.random() * 40);
+  }
+  // Rookie Bowl pits, Admin, Awards, Compliance
+  for (const py of [231, 244]) for (const px of [480, 506, 532]) { const [x, z] = P(px, py); table(x, z, 72, 30, 0x0f766e); if (Math.random() < 0.7) human(x, z + 26); }
+  { const [x, z] = P(495, 315); table(x, z, 30, 110, 0x334155); human(x - 26, z); }
+  { const [x, z] = P(706, 194); table(x, z, 30, 80, 0xb45309, 0.6); }
+  { const [x, z] = P(472, 571); table(x, z, 120, 30, 0x334155); human(x, z + 26); }
+  { const [x, z] = P(518, 548); table(x, z, 30, 230, 0x334155); human(x - 26, z - 40); human(x - 26, z + 50); }
+  { const [x, z] = P(441, 447); table(x, z, 30, 120, 0x334155); }
+  for (let i = 0; i < 14; i++) { const [x, z] = P(560 + Math.random() * 150, 520 + Math.random() * 60); human(x, z); }   // teams walking between the fields and the pits
+  inst(props, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8 }));
+  inst(tape, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7 }));
+  inst(ppl, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8 }));
+  // the big screen at the north end
+  { const [sx, sz] = P(597, 171);
+    const tex = canvasTex(1024, 512, (x, w, h) => {
+      const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0b1a3a'); g.addColorStop(1, '#10284f'); x.fillStyle = g; x.fillRect(0, 0, w, h);
+      x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = '800 104px "Barlow Condensed", Arial Narrow, sans-serif'; x.fillText('BEST ROBOTICS 2026', w / 2, 200, w - 60);
+      x.fillStyle = '#fbbf24'; x.font = '800 90px "Barlow Condensed", Arial Narrow, sans-serif'; x.fillText('BYTE TO BITE', w / 2, 320);
+      x.fillStyle = '#93c5fd'; x.font = '700 48px Barlow, Arial, sans-serif'; x.fillText('FAIR PARK COLISEUM · DALLAS', w / 2, 420);
+    });
+    V(BOX, vm(0x15171b, 0.6, 0.3), sx, 290, sz - 8).scale.set(540, 290, 12);
+    V(new THREE.PlaneGeometry(510, 255), new THREE.MeshBasicMaterial({ map: tex }), sx, 290, sz - 1.5);
+    for (const s of [-1, 1]) V(BOX, vm(0x4f5753, 0.55, 0.6), sx + s * 230, 75, sz - 8).scale.set(14, 150, 14);
+  }
+  // brick outer walls with a band of clerestory windows
   const brick = canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#5a3326'; x.fillRect(0, 0, w, h); for (let r = 0; r < 8; r++) for (let c = -1; c < 5; c++) { x.fillStyle = `hsl(${12 + Math.random() * 8},${36 + Math.random() * 12}%,${28 + Math.random() * 10}%)`; x.fillRect(c * 64 + (r % 2) * 32 + 2, r * 32 + 2, 60, 28); } });
   brick.wrapS = brick.wrapT = THREE.RepeatWrapping; brick.repeat.set(80, 40);
   const bm = new THREE.MeshStandardMaterial({ map: brick, roughness: 0.95 });
-  for (const s of [-1, 1]) { V(BOX, bm, 0, EAVE / 2, s * (BZ + 18)).scale.set(2 * (BX + 24), EAVE, 12); V(BOX, bm, s * (BX + 18), EAVE / 2, 0).scale.set(12, EAVE, 2 * (BZ + 24)); }
+  for (const s of [-1, 1]) { V(BOX, bm, MX, EAVE / 2, MZ + s * (HZ + 18)).scale.set(2 * (HX + 24), EAVE, 12); V(BOX, bm, MX + s * (HX + 18), EAVE / 2, MZ).scale.set(12, EAVE, 2 * (HZ + 24)); }
   const win = [];
   for (const s of [-1, 1]) {
-    for (let x = -BX + 40; x < BX - 80; x += 110) win.push(box(x, x + 84, 350, 470, s * (BZ + 11), s * (BZ + 12.5)));
-    for (let z = -BZ + 40; z < BZ - 80; z += 110) win.push(box(s * (BX + 11), s * (BX + 12.5), 350, 470, z, z + 84));
+    for (let x = -HX + 40; x < HX - 80; x += 110) win.push(box(MX + x, MX + x + 84, 350, 470, MZ + s * (HZ + 11), MZ + s * (HZ + 12.5)));
+    for (let z = -HZ + 40; z < HZ - 80; z += 110) win.push(box(MX + s * (HX + 11), MX + s * (HX + 12.5), 350, 470, MZ + z, MZ + z + 84));
   }
   inst(win, vm(0xc9d3dc, 0.25, 0, 0x7d8a96));
   // arched roof on steel trusses spanning the short way across the building
-  const W = BZ + 24, RISE = 420, RR = (W * W + RISE * RISE) / (2 * RISE), CY = EAVE + RISE - RR, HA = Math.asin(W / RR), N = 24;
+  const W = HX + 24, RISE = 420, RR = (W * W + RISE * RISE) / (2 * RISE), CY = EAVE + RISE - RR, HA = Math.asin(W / RR), N = 24;
   const roof = [];
-  for (let i = 0; i < N; i++) { const a0 = -HA + 2 * HA * i / N, a1 = a0 + 2 * HA / N, am = (a0 + a1) / 2; roof.push([0, CY + (RR + 3) * Math.cos(am), (RR + 3) * Math.sin(am), 2 * (BX + 30), 6, RR * (a1 - a0) + 4, am, i % 2 ? 0x2b2925 : 0x302d29]); }
+  for (let i = 0; i < N; i++) { const a0 = -HA + 2 * HA * i / N, a1 = a0 + 2 * HA / N, am = (a0 + a1) / 2; roof.push([MX + (RR + 3) * Math.sin(am), CY + (RR + 3) * Math.cos(am), MZ, RR * (a1 - a0) + 4, 6, 2 * (HZ + 30), 0, i % 2 ? 0x2b2925 : 0x302d29, 0, -am]); }
   inst(roof, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 }));
-  const sh = new THREE.Shape(); sh.moveTo(-W, 0);
-  for (let i = 0; i <= 32; i++) { const a = -HA + 2 * HA * i / 32; sh.lineTo(RR * Math.sin(a), CY + RR * Math.cos(a) - EAVE); }
-  sh.lineTo(-W, 0);
+  const shp = new THREE.Shape(); shp.moveTo(-W, 0);
+  for (let i = 0; i <= 32; i++) { const a = -HA + 2 * HA * i / 32; shp.lineTo(RR * Math.sin(a), CY + RR * Math.cos(a) - EAVE); }
+  shp.lineTo(-W, 0);
   const gmat = new THREE.MeshStandardMaterial({ color: 0x4e3026, roughness: 0.95, side: THREE.DoubleSide });
-  for (const s of [-1, 1]) V(new THREE.ShapeGeometry(sh), gmat, s * (BX + 18), EAVE, 0).rotation.y = Math.PI / 2;
+  for (const s of [-1, 1]) V(new THREE.ShapeGeometry(shp), gmat, MX, EAVE, MZ + s * (HZ + 18));
   const truss = [], lamps = [], TOP = RR - 4, BOT = RR - 56, NS = 20;
-  const node = (r, a) => [CY + r * Math.cos(a), r * Math.sin(a)];   // [y, z] on the arch
-  const member = (x, p, q, t) => { const dy = q[0] - p[0], dz = q[1] - p[1]; truss.push([x, (p[0] + q[0]) / 2, (p[1] + q[1]) / 2, t, Math.hypot(dy, dz) + 1, t, Math.atan2(dz, dy)]); };
-  for (let x = -BX + 60, k = 0; x <= BX - 60; x += 216, k++) {
+  const node = (r, a) => [CY + r * Math.cos(a), r * Math.sin(a)];   // [y, x] on the arch
+  const member = (z, p, q, t) => { const dy = q[0] - p[0], dx = q[1] - p[1]; truss.push([MX + (p[1] + q[1]) / 2, (p[0] + q[0]) / 2, z, t, Math.hypot(dy, dx) + 1, t, 0, undefined, 0, -Math.atan2(dx, dy)]); };
+  for (let z = -HZ + 60, k = 0; z <= HZ - 60; z += 216, k++) {
     for (let i = 0; i < NS; i++) {
       const a0 = -HA + 2 * HA * i / NS, a1 = a0 + 2 * HA / NS;
-      member(x, node(TOP, a0), node(TOP, a1), 5); member(x, node(BOT, a0), node(BOT, a1), 5);
-      member(x, node(BOT, a0), node(TOP, a0), 3); member(x, i % 2 ? node(BOT, a0) : node(TOP, a0), i % 2 ? node(TOP, a1) : node(BOT, a1), 3);
+      member(MZ + z, node(TOP, a0), node(TOP, a1), 5); member(MZ + z, node(BOT, a0), node(BOT, a1), 5);
+      member(MZ + z, node(BOT, a0), node(TOP, a0), 3); member(MZ + z, i % 2 ? node(BOT, a0) : node(TOP, a0), i % 2 ? node(TOP, a1) : node(BOT, a1), 3);
     }
-    if (k % 2) for (const a of [-0.42, -0.14, 0.14, 0.42]) { const p = node(BOT, a), q = node(BOT - 34, a); member(x, p, q, 1.2); lamps.push([x, q[0] - 4, q[1], 30, 8, 30, 0]); }
+    if (k % 2) for (const a of [-0.42, -0.14, 0.14, 0.42]) { const p = node(BOT, a), q = node(BOT - 34, a); member(MZ + z, p, q, 1.2); lamps.push([MX + q[1], q[0] - 4, MZ + z, 30, 8, 30, 0]); }
   }
-  for (let k = -4; k <= 4; k++) { const [y, z] = node(RR - 2, k * HA / 4.5); truss.push([0, y, z, 2 * BX, 4, 4, 0]); }   // purlins
+  for (let k = -4; k <= 4; k++) { const [y, x] = node(RR - 2, k * HA / 4.5); truss.push([MX + x, y, MZ, 4, 4, 2 * HZ, 0]); }   // purlins
   inst(truss, vm(0x4f5753, 0.55, 0.6));
   inst(lamps, vm(0xfff4dc, 0.4, 0, 0xffe2b0));
 }
+
 const carpetTex = canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#52575f'; x.fillRect(0, 0, w, h); for (let i = 0; i < 9000; i++) { x.fillStyle = Math.random() < .5 ? 'rgba(0,0,0,.08)' : 'rgba(255,255,255,.05)'; x.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5); } });
 carpetTex.wrapS = carpetTex.wrapT = THREE.RepeatWrapping; carpetTex.repeat.set(8, 8);
 mesh(new THREE.PlaneGeometry(288, 288), new THREE.MeshStandardMaterial({ map: carpetTex, roughness: 0.95 }), 0, 0, 0).rotation.x = -Math.PI / 2;
@@ -1305,9 +1362,18 @@ function takeFrom(q, k, pref) {
   for (const o of PIECES) if (o.alive && !o.kin && o.g.position.distanceTo(pc.g.position) < 10) o.body.wakeUp();
   return pc.t;
 }
-function take(t) {
-  const p = robot.plate;
-  if (p) { if (stackH(p.stack) + ING[t].h > 5.01) return false; addIng(p, t); return true; }
+function floorPlate() {   // one of your plates standing on the floor right in front of the robot, or under the claw
+  const f = frontPt(), tip = clawTip(); let best = null, bd = 12;
+  for (const p of PLATES) {
+    if (p.q !== 'blue' || p.loc !== 'phys' || p.fly || p.g.parent !== scene || upY(p.g.quaternion) < 0.9) continue;
+    const d = Math.min(Math.hypot(p.g.position.x - f.x, p.g.position.z - f.z), Math.hypot(p.g.position.x - tip.x, p.g.position.z - tip.z));
+    if (d < bd) { bd = d; best = p; }
+  }
+  return best;
+}
+function take(t) {   // ingredients only go onto a plate while it sits on the floor, never onto one held in the claw
+  const fp = t !== 'water' && floorPlate();
+  if (fp && stackH(fp.stack) + ING[t].h <= 5.01) { addIng(fp, t); return true; }
   return plowSpawn(t);
 }
 function underPlow() {
@@ -1319,7 +1385,7 @@ function plowSpawn(t) {
   for (const [lx, lz] of [[6, -3.6], [6, 3.6], [1.5, -3.6], [1.5, 3.6], [-3, -3.6], [-3, 3.6]]) {
     const wx = R.x + f.x * lx + sd.x * lz, wz = R.z + f.z * lx + sd.z * lz;
     if (occ.some(pc => Math.hypot(pc.g.position.x - wx, pc.g.position.z - wz) < 4.2)) continue;
-    makePiece(t, 'blue', 'loose', new THREE.Vector3(wx, ING[t].h / 2 + 0.5, wz)).body.wakeUp(); return true;
+    makePiece(t, 'blue', 'loose', new THREE.Vector3(wx, (t === 'water' ? 1.31 : ING[t].h / 2) + 0.5, wz)).body.wakeUp(); return true;
   }
   return false;
 }
@@ -1365,7 +1431,7 @@ function findTarget() {
   for (const q of ['blue', 'red']) for (const s of STN) { const sp = mp(q, s.x, s.z); consider(Math.min(dist(f, sp), dist(tip, sp)), { kind: s.k, q }, s.k === 'vegbtn' ? 6 : 11); }
   const stem = new THREE.Vector3();
   for (const p of PLATES) if (p.loc === 'phys' && !p.fly) { stem.set(0, 6, 0); p.g.localToWorld(stem); const r = stem.distanceTo(cp); consider(r + 1, { kind: 'plate', plate: p, r }, 12); }
-  for (const c of CUPS) if (c.loc === 'phys') { const r = c.g.position.clone().setY(c.g.position.y + 2.75).distanceTo(tip); consider(r + 1, { kind: 'cup', cup: c, r }, 10); }
+
   for (const pc of PIECES) if (pc.alive && !pc.kin && !pc.attached && pc.g.position.y < 8 && !inAnyReg(pc.g.position)) { const r = pc.g.position.distanceTo(tip); consider(r + 0.5, { kind: 'piece', pc, r }, 10); }
   if (f.x > 124 && f.z > -48 && f.z < -1) consider(6, { kind: 'shelf' });
   if (f.x > 70 && f.x < 105 && f.z > -24 && f.z < -4) consider(6.5, { kind: 'buffet' });
@@ -1375,19 +1441,18 @@ function findTarget() {
 function plan(tg) {
   if (!tg) return null;
   const p = robot.plate, own = tg.q === 'blue', who = own ? 'your' : tg.q ? POS(tg.q) : '';
-  const full = () => p ? stackH(p.stack) >= 4.99 : underPlow().length >= 6;
-  const dest = p ? 'onto the plate stem' : 'under the plow';
-  const fullTxt = () => ({ text: p ? 'Plate stem is full' : 'The plow is full. Reverse out of your RSA to unload', off: 1 });
+  const full = () => (!fpl || stackH(fpl.stack) >= 4.99) && underPlow().length >= 6;
+  const fpl = floorPlate(), dest = fpl ? 'onto your plate on the floor' : 'down to the floor for the plow';
+  const fullTxt = () => ({ text: 'The plow is full. Reverse out of your RSA to unload', off: 1 });
   const s = S[tg.q];
   switch (tg.kind) {
     case 'water': {
       if (!s.valveOpen) return { text: `Turn ${who} water irrigation valve a quarter turn`, run: () => { openValve(tg.q); return own ? 'Valve opened! Water released (+4)' : `Opened ${POS('red')} valve (scores for ${NM('red')})`; } };
-      if (!robot.cup) return { text: `Water station: load a ${me} cup first (cup line at the dish area)`, off: 1 };
-      if (robot.cup.balls >= 2) return { text: 'Cup is full', off: 1 };
       const wl = stationPieces(tg.q, 'water');
       if (!wl.length) return { text: 'No water in the station yet', off: 1 };
+      if (full()) return fullTxt();
       const wk = nearClaw(wl);
-      return { text: `Scoop the water ball into the cup (${wl.length} in the station)`, run: () => { grabPiece(wk.o, () => fillCup()); } };
+      return { text: `Pull a water ball ${dest} (${wl.length} in the station)`, run: () => { grabPiece(wk.o, () => takeOrDrop('water')); } };
     }
     case 'drone':
       if (s.droneScored) return { text: `${own ? 'Your' : POS(tg.q)} drone is deployed`, off: 1 };
@@ -1428,12 +1493,7 @@ function plan(tg) {
     case 'piece': {
       const pc = tg.pc;
       if (inDining(pc.g.position.x, pc.g.position.z)) return { text: '⚠ This piece is in the Dining Room. Taking it is a disqualification', warn: 1, run: () => { disqualify('took a game piece in the Dining Room'); } };
-      if (pc.t === 'water') {
-        if (!robot.cup) return { text: 'Loose water ball: load a cup to scoop it', off: 1 };
-        if (robot.cup.balls >= 2) return { text: 'Cup is full', off: 1 };
-        return { text: 'Scoop the loose water ball into the cup', run: () => { grabPiece(pc, () => fillCup()); } };
-      }
-      if (!p) return { text: `Loose ${ING[pc.t].name.toLowerCase()}: drive over it and the plow drags it along`, off: 1 };
+      return { text: `Loose ${pc.t === 'water' ? 'water ball' : ING[pc.t].name.toLowerCase()}: drive over it and the plow pushes it along`, off: 1 };
       if (full()) return fullTxt();
       return { text: `Pick up the loose ${ING[pc.t].name.toLowerCase()} ${dest}`, run: () => { grabPiece(pc, () => { takeOrDrop(pc.t); say(ING[pc.t].name + ' picked up'); }); } };
     }
@@ -1442,7 +1502,9 @@ function plan(tg) {
       if (inDining(pl.g.position.x, pl.g.position.z)) return { text: '⚠ This plate is in the Dining Room. Taking it is a disqualification', warn: 1, run: () => { disqualify('took a plate in the Dining Room'); } };
       if (pl.q !== 'blue') return { text: `⚠ ${POS(pl.q)} plate. Taking another team's dishware is a 20-second penalty`, warn: 1, run: () => { penalty20(`picked up ${POS(pl.q)} plate`); } };
       if (p) return { text: '⚠ You already hold a plate. Controlling two at once is a 20-second penalty', warn: 1, run: () => { penalty20('controlled two plates at once'); } };
-      return { text: pl.stack.length ? 'Pick the plate back up' : `Grab the ${me} plate by its stem`, run: () => { grabPlateGlide(pl, false); } };
+      const ing = !p && upY(pl.g.quaternion) > 0.9 && underPlow().find(pc => pc.t !== 'water' && stackH(pl.stack) + ING[pc.t].h <= 5.01);
+      if (ing) return { text: `Stack the ${ING[ing.t].name.toLowerCase()} from your plow onto this plate (close the claw on the stem to pick the plate up instead)`, run: () => { grabPiece(ing, () => { addIng(pl, ing.t); say(ING[ing.t].name + ' stacked on the plate'); }); } };
+      return { text: pl.stack.length ? 'Pick the plate up (nothing can be stacked on it while it is in the claw)' : `Grab the ${me} plate by its stem`, run: () => { grabPlateGlide(pl, false); } };
     }
     case 'cup': {
       const c = tg.cup;
@@ -1535,7 +1597,7 @@ function spotter(dt) {
   let n = 0;
   for (const p of PLATES) if (p.q === 'blue' && p.loc === 'phys' && inRSA(p.g.position.x, p.g.position.z)) { p.stack.forEach(t => qca.pool[t]++); qca.plates++; if (p.cup) { qca.cups.push(p.cup.balls); p.cup.g.visible = false; p.cup.loc = 'qca'; } plateUnbody(p); p.loc = 'qca'; p.g.visible = false; n++; }
   for (const c of CUPS) if (c.q === 'blue' && c.loc === 'phys' && inRSA(c.g.position.x, c.g.position.z)) { qca.cups.push(c.balls); cupUnbody(c); c.loc = 'qca'; c.g.visible = false; n++; }
-  for (const pc of PIECES) if (pc.alive && !pc.kin && inRSA(pc.g.position.x, pc.g.position.z)) { if (pc.t !== 'water') qca.pool[pc.t]++; killPiece(pc); n++; }
+  for (const pc of PIECES) if (pc.alive && !pc.kin && inRSA(pc.g.position.x, pc.g.position.z)) { if (pc.t !== 'water') qca.pool[pc.t]++; else qca.water = (qca.water || 0) + 1; killPiece(pc); n++; }
   if (n) { buildQCA(); toast(`Spotter collected ${n} item${n > 1 ? 's' : ''} for the Quality Check Area`); beep(700, .1); }
 }
 function qcaMeals() {
@@ -1545,7 +1607,7 @@ function qcaMeals() {
   while (n > 0 && pool.grain >= 2 && hasAll()) { pool.grain -= 2; OTHERS.forEach(t => pool[t]--); meals.push(['grain', ...OTHERS, 'grain']); n--; }
   while (n > 0 && pool.grain >= 1 && OTHERS.filter(t => pool[t] > 0).length >= 3) { pool.grain--; const use = OTHERS.filter(t => pool[t] > 0).sort((a, b) => pool[b] - pool[a]).slice(0, 3); use.forEach(t => pool[t]--); meals.push(['grain', ...use]); n--; }
   while (n > 0 && Object.keys(pool).filter(t => pool[t] > 0).length >= 2) { const use = Object.keys(pool).filter(t => pool[t] > 0).sort((a, b) => pool[b] - pool[a]).slice(0, 2); use.forEach(t => pool[t]--); meals.push(use); n--; }
-  const filled = qca.cups.filter(b => b > 0).length, on = Math.min(filled, meals.length);
+  const full = qca.cups.filter(b => b > 0).length, filled = full + Math.min(qca.cups.length - full, qca.water || 0), on = Math.min(filled, meals.length);   // the spotter drops collected water balls into empty cups
   return { meals, empty: n, drinksOn: on, drinksAlone: filled - on };
 }
 function buildQCA() {
@@ -1885,11 +1947,35 @@ function checkFouls(dt) {
       if (near < 20) caution('foedish', `${POS(o.q)} finished dish is close. Knocking it out of scoring is a 20-second penalty`);
     }
   }
+  // the plow controls whatever it pushes: one plate and one cup at a time, and only your own colour
+  { const c = Math.cos(R.h), s = Math.sin(R.h), v = (R.wl + R.wr) / 2, own = { plate: [], cup: [] }, inP = { plate: 0, cup: 0 }, near = { plate: 0, cup: 0 }, held = { plate: robot.plate ? 1 : 0, cup: 0 };
+    for (const [kind, list] of [['plate', PLATES], ['cup', CUPS]]) for (const o of list) {
+      if (o.loc !== 'phys' || o.fly || o.g.parent !== scene) { o._ctl = 0; continue; }
+      const pos = o.g.position, dx = pos.x - R.x, dz = pos.z - R.z, lx = dx * c - dz * s, lz = dx * s + dz * c;
+      const moved = o._pp ? Math.hypot(pos.x - o._pp.x, pos.z - o._pp.z) : 0; o._pp = { x: pos.x, z: pos.z };
+      const inPlow = lx > 4 && lx < 17 && Math.abs(lz) < 10, ahead = lx >= 17 && lx < 42 && Math.abs(lz) < 12 && v > 3;
+      o._ctl = inPlow && v > 3 && moved > 0.04 ? (o._ctl || 0) + dt : Math.max(0, (o._ctl || 0) - dt * 2);
+      const what = `${POS(o.q)} ${kind}`;
+      if (o.q !== 'blue') {
+        if (o._ctl > 0.6) { o._ctl = 0; penalty20(`pushed ${what} with the plow`); return; }
+        if (inPlow && v > 3) caution('foe' + kind, `That's ${what}. Pushing another team's dishware is a 20-second penalty`, 2);
+        else if (ahead) caution('foe' + kind, `${what} ahead. Pushing another team's dishware is a 20-second penalty`);
+        continue;
+      }
+      if (o._ctl > 0.6) own[kind].push(o);
+      if (inPlow && v > 3) inP[kind]++; else if (ahead) near[kind]++;   // only while driving into them
+    }
+    for (const kind of ['plate', 'cup']) {
+      if (own[kind].length + held[kind] >= 2) { own[kind].forEach(o => o._ctl = 0); penalty20(`controlled two ${kind}s at once`); return; }
+      if (inP[kind] + held[kind] >= 2) caution('two' + kind, held[kind] ? `You're holding a ${kind}: pushing another one too is a 20-second penalty` : `Two ${kind}s in your plow! Pushing both at the same time is a 20-second penalty`, 2);
+      else if (inP[kind] + near[kind] + held[kind] >= 2) caution('two' + kind, held[kind] ? `A ${kind} ahead while you hold one. Controlling two at once is a 20-second penalty` : `Two ${kind}s in front of your plow. Push them one at a time: two at once is a 20-second penalty`);
+    }
+  }
   // reaching over a Dining Room wall
   const legalDoor = doorBand(R.z) && Math.abs(tz) > 14 && Math.abs(tz) < 44 && Math.abs(R.x) < 86;
   if (!inD && !legalDoor) {   // the walls are 18 in tall: only an arm above them can reach over
     if (inDining(tx, tz) && ty > 17) return disqualify('reached over a Dining Room wall');
-    const g = rectGap(tx, tz, DINR), lv = ty > 15 && !glide ? (g < 4 ? 2 : g < 8 ? 1 : 0) : 0;   // distance only: the stations sit right against this wall, and a harvest swings the arm for you
+    const g = rectGap(tx, tz, DINR), lv = ty > 15 && !glide ? (g < 3 ? 2 : g < 6 ? 1 : 0) : 0;   // distance only: the stations sit right against this wall, and a harvest swings the arm for you
     if (lv) caution('dinwall', lv === 2 ? 'Arm over the Dining Room wall! Reaching over it is a disqualification' : 'Your arm is heading over the Dining Room wall. Reaching over it is a disqualification', lv);
   }
   // reaching over the warming-shelf / buffet divider on the z = 0 line
@@ -2289,8 +2375,8 @@ const TUT_STEPS = [
   { k: 'drive', t: 'Drive', x: () => `${tutDrive()} Drive a short way toward the plates.`, ok: T => dist(R, T.p0) / 36 },
   { k: 'turn', t: 'Turn', x: () => `${tutTurn()} Turn about a quarter of the way around.`, ok: T => Math.abs(Math.atan2(Math.sin(R.h - T.h0), Math.cos(R.h - T.h0))) / 1.5 },
   { k: 'arm', t: 'Move the arm', x: () => `${btn('RB')} raises the arm and ${btn('RT')} lowers it${inputMode === 'kbm' ? ' (the mouse wheel works too)' : ''}. Swing it up or down.`, ok: T => Math.abs(R.armT - T.a0) / 0.9 },
-  { k: 'plate', t: 'Grab a plate', at: { x: 62, z: -123, r: 24 }, x: () => `Drive to the ${me} plates inside the glowing ring. When the bar at the bottom says "Grab the ${me} plate", press ${btn('A')}.`, ok: () => robot.plate ? 1 : 0 },
-  { k: 'grain', t: 'Collect grain', at: { x: 67.4, z: -63, r: 12 }, x: () => robot.plate ? `Carry the plate to your breadbox at the glowing ring and press ${btn('A')} to stack grain on it.` : `Pick a ${me} plate back up first (${btn('A')} at the plates), then take it to the breadbox.`, ok: () => robot.plate && robot.plate.stack.includes('grain') ? 1 : 0 },
+  { k: 'plate', t: 'Push a plate', at: { x: 62, z: -123, r: 24 }, x: () => `Your plow moves plates around. Drive into one of your ${me} plates inside the glowing ring and push it a little way.`, ok: T => Math.max(0, ...PLATES.map((p, i) => p.q === 'blue' && p.loc === 'phys' ? Math.hypot(p.g.position.x - T.pl0[i].x, p.g.position.z - T.pl0[i].z) : 0)) / 8 },
+  { k: 'grain', t: 'Pull down grain', at: { x: 67.4, z: -63, r: 12 }, x: () => `Drive to your breadbox at the glowing ring and press ${btn('A')}: the claw pulls a grain out and drops it on the floor in front of your plow.`, ok: () => PIECES.some(pc => pc.alive && pc.home === 'loose' && pc.t === 'grain') ? 1 : 0 },
   { k: 'fridge', t: 'Open the fridge', at: { x: 55, z: -64, r: 12 }, x: () => `Drive to the fridge at the glowing ring and lower the arm until the claw touches the door handle: the magnet on the claw grabs it. Then back up to pull the door open. Keep backing and the magnet lets go.`, ok: () => doorOpen('blue', 'fridge') ? 1 : 0 },
   { k: 'pause', t: 'Pause the game', x: () => `Press ${inputMode === 'touch' ? 'the Pause button' : btn('START')} to pause. Settings, Rules and How to play are all in there. Then choose Resume game to finish.`, ok: T => T.paused ? 1 : 0 }
 ];
@@ -2303,7 +2389,7 @@ function startTutorial() {
 }
 function stepTut(dt) {
   const st = TUT_STEPS[TUT.i];
-  if (!TUT.init) { TUT.init = 1; TUT.p0 = { x: R.x, z: R.z }; TUT.h0 = R.h; TUT.a0 = R.armT; TUT.last = ''; }
+  if (!TUT.init) { TUT.init = 1; TUT.pl0 = PLATES.map(p => p.g.position.clone()); TUT.p0 = { x: R.x, z: R.z }; TUT.h0 = R.h; TUT.a0 = R.armT; TUT.last = ''; }
   const html = st.x(); if (html !== TUT.last) { TUT.last = html; renderTut(); }
   if (st.at) { TUTM.visible = true; TUTM.position.x = st.at.x; TUTM.position.z = st.at.z; const s = st.at.r * (1 + 0.07 * Math.sin(performance.now() / 180)); TUTM.scale.set(s, s, 1); } else TUTM.visible = false;
   // spotlight: keep the robot (and where it has to go) lit; the pause step lights the pause button instead
@@ -2412,6 +2498,7 @@ function setClaw(open) {
   if (!open && state === 'play' && !auto) { const t = clawTip(); for (const q of QN) if (!S[q].valveOpen && t.y < REG[q].water.y1 && inReg(REG[q].water, t)) return disqualify('reached into a Water Station to grab water'); }
   if (open && robot.plate) {
     R.claw.getWorldPosition(tmp);
+    if (state === 'play' && !auto && inDining(tmp.x, tmp.z)) return disqualify('set a meal down in the Dining Room under driver control');
     const bad = checkDropZone(tmp.x, tmp.z); if (bad) { toast(bad, 'bad'); return; }
     R.clawOpenT = true; const pl = releasePlate(); dropPlate(pl);
     toast(classify(pl.stack) ? 'Meal released: it lands wherever physics puts it' : 'Plate released'); beep(600, .06); renderCarry(); return;
@@ -2604,8 +2691,6 @@ function update(dt) {
       if (s.drone >= 0.917 && !s.droneScored) { s.droneScored = true; toast(tg.q === 'blue' ? 'Drone crossed the line! +8' : `${POS(tg.q)} drone deployed (scores for ${NM(tg.q)})`, 'gold'); beep(1040, .3, 'triangle'); }
     }
     if (!glide) {   // hands busy while an item glides into the claw
-      if (edge.X) { cupToggle(); renderCarry(); }
-      if (edge.B) { setDown(); renderCarry(); }
       if (edge.Y) startAuto();
       if (edge.LB) setClaw(true);
       if (edge.LT) setClaw(false);
@@ -2786,7 +2871,7 @@ let idleAt = performance.now();
 function poke() { idleAt = performance.now(); if (state === 'demo') endDemo(); }
 const DEMO_SC = [
   { d: 8, cam: 'orbit', t: null, s: 'Four robots share one kitchen. You have three minutes to score the most points.' },
-  { d: 9, cam: 'me', t: 'Drive your robot', s: 'Tank drive: each stick runs one side of the robot. Swing the arm and close the claw to grab plates.' },
+  { d: 9, cam: 'me', t: 'Drive your robot', s: 'Tank drive: each stick runs one side of the robot. The claw pulls ingredients down and the plow pushes them home.' },
   { d: 9, cam: 'bot', i: 0, t: 'Gather ingredients', s: 'Open the fridge and breadbox, turn the valve and pick from the garden to collect food.' },
   { d: 9, cam: 'bot', i: 1, t: 'Build a meal', s: 'Stack ingredients on a plate. A complete meal with a drink scores far more than loose food.' },
   { d: 9, cam: 'bot', i: 2, t: 'Deliver and score', s: 'Serve meals on dining tables, warming shelves and the balance buffet. Keep the buffet level!' },
