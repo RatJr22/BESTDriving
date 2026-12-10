@@ -355,6 +355,7 @@ body.glass #sTitle,body.glass #sSub{background:rgba(255,255,255,.08);border-colo
       <label class="srow"><span>Crowd noise<small>The roar from the stands when points go up</small></span><input type="checkbox" id="sCrowd"></label>
       <label class="srow"><span>Controller rumble<small>Vibration on fouls and big scores</small></span><input type="checkbox" id="sRumble"></label>
       <label class="srow"><span>Starting camera<small>The camera button still switches it during a match</small></span><select id="sCam"><option value="0">Chase</option><option value="1">Driver</option><option value="2">Overhead</option></select></label>
+      <label class="srow"><span>Controller only<small>Only a game controller drives the robot. Turn off to allow keyboard, mouse and touch controls</small></span><input type="checkbox" id="sCtrl"></label>
       <label class="srow"><span>Keep screen awake<small>Stops the iPad or laptop from dimming and locking while the game is open</small></span><input type="checkbox" id="sAwake"></label>
       <label class="srow"><span>Graphics<small>Low runs smoother on slower devices</small></span><select id="sGfx"><option value="high">High</option><option value="low">Low</option></select></label>
       <label class="srow"><span>UI style<small>Solid tiles, or see-through frosted glass</small></span><select id="sUi"><option value="solid">Solid</option><option value="glass">Glass</option></select></label>
@@ -2198,10 +2199,13 @@ function applyLabels() {
 }
 let inputMode = '';
 function showInput() {
+  if (inputMode === 'pad' && !pad.on) { setPadText(CTRL() ? 'Controller only: plug in a controller and press a button (Settings can allow keyboard and touch)' : 'Plug in a controller and press a button', false); return; }
   const t = inputMode === 'pad' ? (pad.msg || PF.name + ' connected') : inputMode === 'kbm' ? 'Keyboard & mouse' + (pad.on ? ' · press a controller button to switch' : '') : 'Touch controls';
   setPadText(t, true);
 }
+const CTRL = () => typeof SET === 'undefined' || SET.ctrlOnly !== false;   // Settings → Controller only (on by default)
 function setMode(m) {
+  if (CTRL()) m = 'pad';   // keyboard, mouse and touch never take over
   if (m === inputMode) return;
   const first = !inputMode; inputMode = m;
   document.body.classList.toggle('touch', m === 'touch');
@@ -2217,14 +2221,15 @@ addEventListener('keydown', e => {
   poke();
   if (e.target && e.target.type === 'text') { if (e.key === 'Enter' || e.key === 'Escape') e.target.blur(); return; }   // typing the title: letters are text, not game buttons
   if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
+  if (CTRL() && (state === 'play' || state === 'count')) return;   // controller only: the keyboard can't drive
   setMode('kbm'); KB[e.code] = true;
   const v = KMAP[e.code]; if (v) { if (!e.repeat) edge[v] = true; keys[v] = true; }
 });
 addEventListener('keyup', e => { KB[e.code] = false; const v = KMAP[e.code]; if (v) keys[v] = false; });
 addEventListener('blur', () => { for (const k in KB) KB[k] = false; for (const k in KMAP) keys[KMAP[k]] = false; });
 renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
-renderer.domElement.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse') { setMode('kbm'); if (e.button === 0) edge.LT = true; if (e.button === 2) edge.LB = true; } });
-renderer.domElement.addEventListener('wheel', e => { e.preventDefault(); setMode('kbm'); if (state === 'play' && !glide) R.armT = clamp(R.armT - e.deltaY * 0.0025, -0.32, Math.PI + 0.32); }, { passive: false });
+renderer.domElement.addEventListener('pointerdown', e => { if (e.pointerType === 'mouse' && !CTRL()) { setMode('kbm'); if (e.button === 0) edge.LT = true; if (e.button === 2) edge.LB = true; } });
+renderer.domElement.addEventListener('wheel', e => { e.preventDefault(); if (CTRL()) return; setMode('kbm'); if (state === 'play' && !glide) R.armT = clamp(R.armT - e.deltaY * 0.0025, -0.32, Math.PI + 0.32); }, { passive: false });
 addEventListener('pointerdown', e => { if (e.pointerType === 'touch') setMode('touch'); poke(); }, true);
 addEventListener('pointermove', () => { if (state !== 'demo') idleAt = performance.now(); }, true);
 addEventListener('wheel', () => poke(), { capture: true, passive: true });
@@ -2498,7 +2503,7 @@ function keepAwake() {
 function letSleep() { if (AWAKE.lock) { AWAKE.lock.release().catch(() => {}); AWAKE.lock = null; } if (AWAKE.vid) AWAKE.vid.pause(); }
 for (const ev of ['pointerdown', 'keydown', 'touchend']) addEventListener(ev, () => keepAwake(), { capture: true, passive: true });
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') keepAwake(); });   // the lock drops when the tab is hidden
-const SET = Object.assign({ vol: 100, crowd: true, rumble: true, cam: 1, gfx: 'high', mini: true, strip: true, ui: 'solid', bg: 'arena', roles: true, title: '', sub: '', awake: true }, (() => { try { return JSON.parse(localStorage.getItem('b2b-settings')) || {}; } catch (e) { return {}; } })());
+const SET = Object.assign({ vol: 100, crowd: true, rumble: true, cam: 1, gfx: 'high', mini: true, strip: true, ui: 'solid', bg: 'arena', roles: true, title: '', sub: '', awake: true, ctrlOnly: true }, (() => { try { return JSON.parse(localStorage.getItem('b2b-settings')) || {}; } catch (e) { return {}; } })());
 function applySettings() {
   try { localStorage.setItem('b2b-settings', JSON.stringify(SET)); } catch (e) {}
   renderer.setPixelRatio(SET.gfx === 'low' ? 1 : Math.min(devicePixelRatio, MOBILE ? 1.5 : 2)); renderer.setSize(innerWidth, innerHeight);
@@ -2515,7 +2520,7 @@ function applySettings() {
 }
 function setOpen() { return $('settings').style.display === 'flex'; }
 function openSettings() {
-  $('sVol').value = SET.vol; $('sCrowd').checked = SET.crowd; $('sRumble').checked = SET.rumble; $('sCam').value = SET.cam; $('sGfx').value = SET.gfx; $('sMini').checked = SET.mini; $('sStrip').checked = SET.strip; $('sUi').value = SET.ui; $('sBg').value = SET.bg; $('sRoles').checked = SET.roles !== false; $('sAwake').checked = SET.awake !== false; $('sTitle').value = SET.title || ''; $('sSub').value = SET.sub || '';
+  $('sVol').value = SET.vol; $('sCrowd').checked = SET.crowd; $('sRumble').checked = SET.rumble; $('sCam').value = SET.cam; $('sGfx').value = SET.gfx; $('sMini').checked = SET.mini; $('sStrip').checked = SET.strip; $('sUi').value = SET.ui; $('sBg').value = SET.bg; $('sRoles').checked = SET.roles !== false; $('sAwake').checked = SET.awake !== false; $('sCtrl').checked = SET.ctrlOnly !== false; $('sTitle').value = SET.title || ''; $('sSub').value = SET.sub || '';
   $('sBest').textContent = best ? best + ' points' : 'None saved yet'; $('sReset').disabled = !best; $('sReset').textContent = 'Reset';
   $('settings').style.display = 'flex'; $('setClose').focus();
   for (const k in edge) edge[k] = false;   // the key that opened the menu must not also start the match
@@ -2534,6 +2539,7 @@ $('sUi').onchange = e => { SET.ui = e.target.value; applySettings(); };
 $('sRoles').onchange = e => { SET.roles = e.target.checked; applySettings(); if (state !== 'menu') applyRoles(SET.roles); };   // from the pause menu it takes effect straight away
 $('sBg').onchange = e => { SET.bg = e.target.value; applySettings(); };
 $('sAwake').onchange = e => { SET.awake = e.target.checked; applySettings(); };
+$('sCtrl').onchange = e => { SET.ctrlOnly = e.target.checked; applySettings(); setMode(CTRL() || pad.on ? 'pad' : MOBILE ? 'touch' : 'kbm'); };
 $('sTitle').oninput = e => { SET.title = e.target.value; applySettings(); };
 $('sSub').oninput = e => { SET.sub = e.target.value; applySettings(); };
 $('sReset').onclick = () => { try { localStorage.removeItem('b2b-best'); } catch (e) {} best = 0; $('sBest').textContent = 'None saved yet'; $('sReset').disabled = true; $('sReset').textContent = 'Cleared'; };
