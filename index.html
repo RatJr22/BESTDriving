@@ -2900,13 +2900,10 @@ function stepDemo(dt) {
     DEMO.want = new THREE.Vector3(b.x - f.x * 70 * far + 20, 52 * far, b.z - f.z * 70 * far + 20); DEMO.look = new THREE.Vector3(b.x, 8, b.z);
   }
 }
-/* ---------------- Fields 1 and 3: full-detail copies of your field (stations, walls, tables, buffets, dishware, people and the
-   robots at their start areas), merged into a handful of meshes so the two extra fields cost only a few draw calls ---------------- */
+/* ---------------- Fields 1 and 3: full-detail copies of your field (stations, walls, tables, buffets, dishware and people), merged into a handful of meshes so the two extra fields cost only a few draw calls ---------------- */
 (function buildOtherFields() {
   const FIELDS = [[365, -369], [365, 284]];   // from the Coliseum floor plan, relative to your field (Field 2)
-  const skip = new Set([VENUE, TUTM, ...Object.values(BGS).map(b => b.g)]);
-  R.g.position.set(R.x, 0, R.z); R.g.rotation.y = R.h;
-  for (const b of Object.values(BOTS)) { b.g.position.set(b.x, 0, b.z); b.g.rotation.y = b.h; }
+  const skip = new Set([VENUE, TUTM, R.g, ...Object.values(BOTS).map(b => b.g), ...Object.values(BGS).map(b => b.g)]);   // fields only: no robots
   scene.updateMatrixWorld(true);
   const buckets = new Map(), nmx = new THREE.Matrix3(), mw = new THREE.Matrix4(), off = new THREE.Matrix4(), p = new THREE.Vector3(), n = new THREE.Vector3();
   const shown = o => { for (let x = o; x; x = x.parent) if (!x.visible) return false; return true; };
