@@ -285,6 +285,12 @@ body.glass #demo .dPress{border-radius:14px;-webkit-backdrop-filter:blur(8px);ba
 @media (prefers-reduced-motion:reduce){#demo .dPress,#demo .dTag::before,#demo .dCap.in{animation:none}}
 #sTitle,#sSub{font:600 14px Barlow,system-ui;color:var(--ink);background:var(--tile);border:2px solid var(--line);padding:6px 8px;min-height:36px;width:min(220px,42vw)}
 body.glass #sTitle,body.glass #sSub{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22);border-radius:10px}
+/* the bottom prompt and the control strip at 3x size, readable from across the room */
+#prompt,body.touch #prompt{font-size:42px;padding:16px 30px;width:max-content;max-width:96vw;line-height:1.2}
+#prompt .gb,#prompt .gp{min-width:60px;height:60px;padding:0 15px;font-size:36px;margin-right:15px;vertical-align:-12px}
+#keys{font-size:36px;padding:10px 20px;gap:10px 40px;justify-content:center}
+#keys .gb,#keys .gp{min-width:60px;height:60px;padding:0 15px;font-size:36px;margin-right:12px;vertical-align:-12px}
+#keys .st{margin-left:0;flex-basis:100%;text-align:center;white-space:normal;font-size:30px}
 </style>
 </head>
 <body>
@@ -2204,6 +2210,12 @@ function showInput() {
   setPadText(t, true);
 }
 const CTRL = () => typeof SET === 'undefined' || SET.ctrlOnly !== false;   // Settings → Controller only (on by default)
+function placePrompt() {   // the prompt sits just above the control strip, however many rows the big strip wraps to
+  const k = $('keys'), shown = getComputedStyle(k).display !== 'none' && k.offsetHeight > 0;
+  $('prompt').style.bottom = shown ? (k.offsetHeight + 22) + 'px' : '';
+}
+addEventListener('resize', () => placePrompt());
+if (window.ResizeObserver) new ResizeObserver(() => placePrompt()).observe($('keys'));
 function setMode(m) {
   if (CTRL()) m = 'pad';   // keyboard, mouse and touch never take over
   if (m === inputMode) return;
@@ -2815,7 +2827,7 @@ function update(dt) {
   if (!txt && playing && !auto && robot.plate && R.arm < 0.25) txt = btn('LB') + 'Open the claw to release the plate here';
   if (!txt && playing && !auto && inAutoZone() && robot.plate && classify(robot.plate.stack)) txt = btn('Y') + 'Run autonomous: deliver this meal to a dining table (+50)';
   if (!txt && playing && !auto && robot.plate && !DQ.blue) { const t = clawTip(); if (inDining(t.x, t.z)) txt = '⚠ Setting a meal down in the Dining Room by hand is a disqualification. Tables are for autonomous runs'; }
-  if (txt !== lastTxt) { lastTxt = txt; $('prompt').innerHTML = txt; $('prompt').style.display = txt ? 'block' : 'none'; $('prompt').className = 'panel' + (txt.includes('⚠') ? ' warn' : promptCur && promptCur.off ? ' off' : ''); }
+  if (txt !== lastTxt) { lastTxt = txt; placePrompt(); $('prompt').innerHTML = txt; $('prompt').style.display = txt ? 'block' : 'none'; $('prompt').className = 'panel' + (txt.includes('⚠') ? ' warn' : promptCur && promptCur.off ? ' off' : ''); }
   if ((playing || state === 'demo') && !TUT) for (const b of Object.values(BOTS)) { b.px = b.x; b.pz = b.z; stepBot(b, dt, elapsed); }
   if (playing && !TUT) botPushFouls(dt);
   if (playing && !auto && penT <= 0 && !DQ.blue) pushBots(dt);
