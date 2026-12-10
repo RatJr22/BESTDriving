@@ -432,7 +432,7 @@ body.glass #sTitle,body.glass #sSub{background:rgba(255,255,255,.08);border-colo
     </div>
     <ul class="tips">
       <li>Watch the prompt at the bottom of the screen: it tells you what the use button will do right now.</li>
-      <li>Open the water valve, fridge and breadbox first, then harvest. Emptying a station earns a harvest bonus.</li>
+      <li>Open the water valve, fridge and breadbox first, then harvest. The fridge and breadbox doors open with the magnet on your claw: touch the handle, then back up to pull the door open. Emptying a station earns a harvest bonus.</li>
       <li>Put finished meals on your warming shelf or balance buffet for bonus points, or leave things in your start area for your spotter.</li>
       <li>From behind your tape at the dining entrance, run autonomous with a finished meal to place it on a table for +50.</li>
       <li>Fouls cost a 20-second penalty or a disqualification (zero points). You get an amber heads-up when you get close to one and a red last warning just before it. See Rules for the full list.</li>
@@ -1021,7 +1021,8 @@ function makeDoor(q, axis, h, parts, openW, mass) {
   const anchor = new CANNON.Body({ mass: 0, type: CANNON.Body.STATIC, collisionFilterGroup: 0, collisionFilterMask: 0 });
   anchor.addShape(new CANNON.Sphere(0.1)); anchor.position.set(hp.x, hp.y, hp.z); world.addBody(anchor);
   const ax = axis === 'y' ? V3(0, 1, 0) : V3(1, 0, 0);
-  const D = { g, b, hp: hp.clone(), axis, mass, hinge: new CANNON.HingeConstraint(b, anchor, { pivotA: V3(0, 0, 0), axisA: ax, pivotB: V3(0, 0, 0), axisB: ax }), w: axis === 'y' ? openW * mx * mz : openW * mz, unlatched: false };
+  const hpart = parts[1], hl = new THREE.Vector3((hpart[0] + hpart[1]) / 2 * mx, (hpart[2] + hpart[3]) / 2, (hpart[4] + hpart[5]) / 2 * mz);   // handle centre, in door coordinates
+  const D = { q, hl, g, b, hp: hp.clone(), axis, mass, hinge: new CANNON.HingeConstraint(b, anchor, { pivotA: V3(0, 0, 0), axisA: ax, pivotB: V3(0, 0, 0), axisB: ax }), w: axis === 'y' ? openW * mx * mz : openW * mz, unlatched: false };
   DOORS.push(D); return D;
 }
 function swingDoor(q, k) {
@@ -1409,7 +1410,7 @@ function plan(tg) {
       if (s.vegOpen) return { text: 'Flood tray already released', off: 1 };
       return { text: `Press ${who} flood-tray release button (vegetables roll out)`, run: () => { releaseVeg(tg.q); return 'Slider released: vegetables rolling out'; } };
     case 'fridge': {
-      if (!doorOpen(tg.q, 'fridge')) return { text: s.doors.fridge.unlatched ? `Swing ${who} fridge door back open` : `Open ${who} cold storage fridge`, run: () => { swingDoor(tg.q, 'fridge'); return 'Fridge door swinging open'; } };
+      if (!doorOpen(tg.q, 'fridge')) return null;   // opened with the claw's magnet on the handle
       const list = stationPieces(tg.q, 'fridge'); const nd = list.filter(x => x.t === 'dairy').length, np = list.filter(x => x.t === 'protein').length;
       if (!nd && !np) return { text: 'Fridge is empty', off: 1 };
       if (full()) return fullTxt();
@@ -1418,7 +1419,7 @@ function plan(tg) {
     }
     case 'bread': {
       const n = stationPieces(tg.q, 'bread').length;
-      if (!n && !doorOpen(tg.q, 'bread')) return { text: s.doors.bread.unlatched ? `Flip ${who} breadbox door back open` : `Open ${who} breadbox`, run: () => { swingDoor(tg.q, 'bread'); return 'Breadbox door dropping open'; } };
+      if (!n && !doorOpen(tg.q, 'bread')) return null;   // opened with the claw's magnet on the handle
       if (!n) return { text: 'Breadbox is empty', off: 1 };
       if (full()) return fullTxt();
       const bk = nearClaw(stationPieces(tg.q, 'bread'));
@@ -2290,7 +2291,7 @@ const TUT_STEPS = [
   { k: 'arm', t: 'Move the arm', x: () => `${btn('RB')} raises the arm and ${btn('RT')} lowers it${inputMode === 'kbm' ? ' (the mouse wheel works too)' : ''}. Swing it up or down.`, ok: T => Math.abs(R.armT - T.a0) / 0.9 },
   { k: 'plate', t: 'Grab a plate', at: { x: 62, z: -123, r: 24 }, x: () => `Drive to the ${me} plates inside the glowing ring. When the bar at the bottom says "Grab the ${me} plate", press ${btn('A')}.`, ok: () => robot.plate ? 1 : 0 },
   { k: 'grain', t: 'Collect grain', at: { x: 67.4, z: -63, r: 12 }, x: () => robot.plate ? `Carry the plate to your breadbox at the glowing ring and press ${btn('A')} to stack grain on it.` : `Pick a ${me} plate back up first (${btn('A')} at the plates), then take it to the breadbox.`, ok: () => robot.plate && robot.plate.stack.includes('grain') ? 1 : 0 },
-  { k: 'fridge', t: 'Open the fridge', at: { x: 55, z: -64, r: 12 }, x: () => `Drive over to the fridge at the glowing ring, next to the breadbox. When the bar at the bottom says "Open your cold storage fridge", press ${btn('A')}. If the door bumps the robot, back up a little and try again.`, ok: () => doorOpen('blue', 'fridge') ? 1 : 0 },
+  { k: 'fridge', t: 'Open the fridge', at: { x: 55, z: -64, r: 12 }, x: () => `Drive to the fridge at the glowing ring and lower the arm until the claw touches the door handle: the magnet on the claw grabs it. Then back up to pull the door open. Keep backing and the magnet lets go.`, ok: () => doorOpen('blue', 'fridge') ? 1 : 0 },
   { k: 'pause', t: 'Pause the game', x: () => `Press ${inputMode === 'touch' ? 'the Pause button' : btn('START')} to pause. Settings, Rules and How to play are all in there. Then choose Resume game to finish.`, ok: T => T.paused ? 1 : 0 }
 ];
 function renderTut() { const st = TUT && TUT_STEPS[TUT.i]; if (!st) return; $('tutN').textContent = TUT.i + 1; $('tutM').textContent = TUT_STEPS.length; $('tutT').textContent = st.t; $('tutX').innerHTML = st.x(); }
@@ -2463,6 +2464,7 @@ function limitDoors() {
     const b = D.b, sg = Math.sign(D.w);
     _dv.set(1, 0, 0); b.quaternion.vmult(_dv, _dv);                 // keep only the turn about the hinge (yaw)
     let open = Math.atan2(-_dv.z, _dv.x) * sg; if (open < -Math.PI / 2) open += 2 * Math.PI;
+    if (D.mag != null) open = D.mag;   // held by the claw's magnet
     const easing = D.target != null;   // being moved to a set angle (e.g. out of the breadbox's way)
     if (easing) { open = Math.max(D.target, Math.min(open, D.ok == null ? open : D.ok) - 5 / 120); if (open <= D.target + 1e-3) D.target = null; }
     if (D.ok == null) D.ok = 0;
@@ -2473,7 +2475,44 @@ function limitDoors() {
     b.quaternion.setFromAxisAngle(YAX, open * sg);
     b.position.set(D.hp.x, D.hp.y, D.hp.z); b.velocity.set(0, 0, 0);
     b.angularVelocity.x = b.angularVelocity.z = 0;
-    if (blocked || easing) b.angularVelocity.y = 0;
+    if (blocked || easing || D.mag != null) b.angularVelocity.y = 0;
+  }
+  for (const D of DOORS) if (D.mag != null && D.axis === 'x') {   // the drop-down breadbox door, while the magnet holds it
+    D.b.quaternion.setFromAxisAngle(XAX, D.mag * Math.sign(D.w)); D.b.position.set(D.hp.x, D.hp.y, D.hp.z);
+    D.b.velocity.set(0, 0, 0); D.b.angularVelocity.set(0, 0, 0);
+  }
+}
+/* ---- Claw magnet: touch a fridge or breadbox door handle and the magnet grabs it; the door then follows the claw around its
+   hinge, so backing up pulls it open. Pull past where the handle can follow (or lift away) and the magnet snaps off. ---- */
+const XAX = new CANNON.Vec3(1, 0, 0), _mh = new THREE.Vector3(), _mc = new THREE.Vector3();
+let MAG = null;
+const handleAt = (D, out) => out.copy(D.hl).applyQuaternion(D.g.quaternion).add(D.g.position);
+function magnet() {
+  const live = state === 'play' && !auto && !glide && !DQ.blue && penT <= 0;
+  R.claw.getWorldPosition(_mc); const tip = clawTip();
+  if (MAG) {
+    const D = MAG, sg = Math.sign(D.w), hl = D.hl;
+    const dx = _mc.x - D.hp.x, dy = _mc.y - D.hp.y, dz = _mc.z - D.hp.z;
+    let ang, off;
+    if (D.axis === 'y') {   // fridge: swings on a vertical hinge
+      ang = Math.atan2(-dz, dx) - Math.atan2(-hl.z, hl.x);
+      off = Math.max(Math.abs(Math.hypot(dx, dz) - Math.hypot(hl.x, hl.z)), Math.abs(dy - hl.y) - 3);
+    } else {                // breadbox: drops down on a horizontal hinge
+      ang = Math.atan2(dz, dy) - Math.atan2(hl.z, hl.y);
+      off = Math.max(Math.abs(Math.hypot(dy, dz) - Math.hypot(hl.y, hl.z)), Math.abs(dx - hl.x) - 2.5);
+    }
+    ang = Math.atan2(Math.sin(ang), Math.cos(ang)) * sg;
+    if (!live || off > 3.5) { D.mag = null; D.magCool = true; MAG = null; if (D.axis === 'x') D.b.wakeUp(); return; }   // snapped off
+    D.mag = clamp(ang, 0, D.axis === 'y' ? 1.95 : 1.6);
+    return;
+  }
+  for (const D of DOORS) {
+    const d = Math.min(_mc.distanceTo(handleAt(D, _mh)), tip.distanceTo(_mh));
+    if (D.magCool) { if (d > 7) D.magCool = false; continue; }   // let go: no re-grab until the claw has moved away
+    if (!live || d > 2.5) continue;
+    const b = D.b;   // grab: the door comes off its latch and now follows the claw
+    if (!D.unlatched) { D.unlatched = true; b.collisionFilterMask = 5; b.type = CANNON.Body.DYNAMIC; b.mass = D.mass; b.updateMassProperties(); b.angularDamping = 0.55; b.linearDamping = 0.3; b.aabbNeedsUpdate = true; world.addConstraint(D.hinge); }
+    b.wakeUp(); D.target = null; D.mag = clamp(doorAngle(D), 0, 1.95); MAG = D; return;
   }
 }
 function physStep(dt) {
@@ -2493,6 +2532,7 @@ function physStep(dt) {
     for (const pl of PLATES) wake(pl.body); for (const cu of CUPS) wake(cu.body); for (const D of DOORS) if (D.unlatched) wake(D.b);
   }
   doorObstacles();
+  magnet();
   // fixed 1/120 s sub-steps; the robot's heading is swept a little each sub-step so the plow never skips past a piece
   physAcc += dt; const n = Math.min(6, Math.floor(physAcc * 120 + 1e-6)); physAcc -= n / 120; if (physAcc > 0.05) physAcc = 0;
   if (n > 0) {
@@ -2783,7 +2823,7 @@ window.__game = {
   sim: n => { for (let i = 0; i < n; i++) update(0.05); }, go: () => { state = 'play'; $('start').style.display = 'none'; $('banner').style.display = 'none'; },
   tp: teleport, cam: (x, y, z) => { camOverride = [x, y, z]; }, press: k => { edge[k] = true; keys[k] = true; setTimeout(() => keys[k] = false, 60); }, hold: (k, v) => keys[k] = v,
   qca, elapsed: () => elapsed, BOTS, COL, R, robot, S, score, PLATES, CUPS, PIECES, BUFFET, TABLES, zoneOf, countIn, vineFruit, world,
-  state: () => state, setT: v => T = v, fouls: () => ({ DQ: Object.assign({}, DQ), penN, penT, caution: $('caution').className + ' ' + $('caution').textContent, prompt: $('prompt').textContent }), BUFFET, REG, startDemo, idle: v => idleAt = performance.now() - v * 1000, plan, findTarget, startAuto
+  state: () => state, setT: v => T = v, door: k => doorAngle(S.blue.doors[k]), mag: () => MAG ? (MAG === S.blue.doors.fridge ? 'fridge' : MAG === S.blue.doors.bread ? 'bread' : 'other') : '', handle: k => handleAt(S.blue.doors[k], new THREE.Vector3()), fouls: () => ({ DQ: Object.assign({}, DQ), penN, penT, caution: $('caution').className + ' ' + $('caution').textContent, prompt: $('prompt').textContent }), BUFFET, REG, startDemo, idle: v => idleAt = performance.now() - v * 1000, plan, findTarget, startAuto
 };
 try { if (sessionStorage.getItem('b2b-auto')) { sessionStorage.removeItem('b2b-auto'); startMatch(); } } catch (e) {}   // "Play a match" from the tutorial
 loop();
