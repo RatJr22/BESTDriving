@@ -810,11 +810,7 @@ const VENUE = new THREE.Group(); scene.add(VENUE);   // the coliseum background 
   const QUEUE = [[-161, -234, 0xf0c21a], [-50, -234, 0xf0c21a], [-211, -107, 0x2f9b4c], [-203, 84, 0x2a62d8], [-96, 192, 0xd2352d]];
   for (const [fx, fz, mine] of [[0, 0, 1], [P(685, 0)[0], P(0, 322)[1], 0], [P(685, 0)[0], P(0, 492)[1], 0]]) {
     for (const [dx, dz, c] of QUEUE) tapeBox(fx + dx, fz + dz, 56, 26, c);
-    if (mine) continue;
-    props.push(box(fx - 144, fx + 144, 0, 0.25, fz - 144, fz + 144, 0x52575f));   // carpet
-    for (const s of [-1, 1]) props.push(box(fx - 144, fx + 144, 0, 3.5, fz + s * 144 - 0.75, fz + s * 144 + 0.75, 0xe5e7eb), box(fx + s * 144 - 0.75, fx + s * 144 + 0.75, 0, 3.5, fz - 144, fz + 144, 0xe5e7eb));
-    for (const s of [-1, 1]) props.push(box(fx - 68, fx + 68, 0, 18, fz + s * 42 - 1.75, fz + s * 42 + 1.75, 0xa8805a), box(fx + s * 66 - 1.75, fx + s * 66 + 1.75, 0, 18, fz - 18, fz + 18, 0xa8805a));   // dining room walls
-    [[1, 1, 0x2a62d8], [-1, 1, 0xd2352d], [1, -1, 0xf0c21a], [-1, -1, 0x2f9b4c]].forEach(([sx, sz, c]) => { props.push(box(fx + sx * 6, fx + sx * 72, 0, 14, fz + sz * 44, fz + sz * 58, c), box(fx + sx * 133, fx + sx * 143, 0, 7, fz + sz * 2, fz + sz * 47, c), box(fx + sx * 108, fx + sx * 140, 0, 2, fz + sz * 108, fz + sz * 140, c)); });
+    // Fields 1 and 3 themselves are full copies of your field, built once everything exists (see buildOtherFields)
   }
   const table = (cx, cz, w, d, skirt, rot = 0) => { const t = box(cx - w / 2, cx + w / 2, 28, 30, cz - d / 2, cz + d / 2, 0xe5e7eb); t[8] = rot; props.push(t); const k = box(cx - w / 2 + 1, cx + w / 2 - 1, 0, 28, cz - d / 2 + 1, cz + d / 2 - 1, skirt); k[8] = rot; props.push(k); };
   const SH_ = [0x2a62d8, 0xd2352d, 0xf0c21a, 0x2f9b4c, 0x1f2937, 0xffffff, 0x7c3aed, 0xf97316];
@@ -2904,11 +2900,48 @@ function stepDemo(dt) {
     DEMO.want = new THREE.Vector3(b.x - f.x * 70 * far + 20, 52 * far, b.z - f.z * 70 * far + 20); DEMO.look = new THREE.Vector3(b.x, 8, b.z);
   }
 }
+/* ---------------- Fields 1 and 3: full-detail copies of your field (stations, walls, tables, buffets, dishware, people and the
+   robots at their start areas), merged into a handful of meshes so the two extra fields cost only a few draw calls ---------------- */
+(function buildOtherFields() {
+  const FIELDS = [[365, -369], [365, 284]];   // from the Coliseum floor plan, relative to your field (Field 2)
+  const skip = new Set([VENUE, TUTM, ...Object.values(BGS).map(b => b.g)]);
+  R.g.position.set(R.x, 0, R.z); R.g.rotation.y = R.h;
+  for (const b of Object.values(BOTS)) { b.g.position.set(b.x, 0, b.z); b.g.rotation.y = b.h; }
+  scene.updateMatrixWorld(true);
+  const buckets = new Map(), nmx = new THREE.Matrix3(), mw = new THREE.Matrix4(), off = new THREE.Matrix4(), p = new THREE.Vector3(), n = new THREE.Vector3();
+  const shown = o => { for (let x = o; x; x = x.parent) if (!x.visible) return false; return true; };
+  const take = o => {
+    if (!o.isMesh || o.isInstancedMesh || Array.isArray(o.material) || !shown(o)) return;
+    const m = o.material, own = !!(m.map || m.emissiveMap || m.alphaMap || (m.emissive && m.emissive.getHex()));   // textured or glowing parts keep their material
+    const key = own ? m.uuid : [m.type, (m.roughness ?? 1).toFixed(1), (m.metalness ?? 0).toFixed(1), m.transparent ? m.opacity : 1, m.side].join();
+    let B = buckets.get(key); if (!B) buckets.set(key, B = { m, own, pos: [], nor: [], uv: [], col: [] });
+    const g = o.geometry.index ? o.geometry.toNonIndexed() : o.geometry, P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, C = m.vertexColors && g.attributes.color;
+    for (const [fx, fz] of FIELDS) {
+      mw.multiplyMatrices(off.makeTranslation(fx, 0.03, fz), o.matrixWorld);   // a hair higher, so the mats where fields meet don't flicker nmx.getNormalMatrix(mw);
+      const flip = mw.determinant() < 0;   // mirrored quadrants: keep the triangles facing outwards
+      for (let i = 0; i + 2 < P.count; i += 3) for (const k of flip ? [0, 2, 1] : [0, 1, 2]) {
+        const j = i + k; p.fromBufferAttribute(P, j).applyMatrix4(mw); B.pos.push(p.x, p.y, p.z);
+        if (N) { n.fromBufferAttribute(N, j).applyMatrix3(nmx).normalize(); B.nor.push(n.x, n.y, n.z); } else B.nor.push(0, 1, 0);
+        if (B.own) B.uv.push(U ? U.getX(j) : 0, U ? U.getY(j) : 0);
+        else { const c = m.color || { r: 1, g: 1, b: 1 }; B.col.push(c.r * (C ? C.getX(j) : 1), c.g * (C ? C.getY(j) : 1), c.b * (C ? C.getZ(j) : 1)); }
+      }
+    }
+  };
+  for (const c of scene.children) if (!skip.has(c)) c.traverse(take);
+  for (const B of buckets.values()) {
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.Float32BufferAttribute(B.pos, 3)); geo.setAttribute('normal', new THREE.Float32BufferAttribute(B.nor, 3));
+    let mat = B.m;
+    if (B.own) geo.setAttribute('uv', new THREE.Float32BufferAttribute(B.uv, 2));
+    else { geo.setAttribute('color', new THREE.Float32BufferAttribute(B.col, 3)); mat = B.m.clone(); mat.vertexColors = true; if (mat.color) mat.color.set(0xffffff); }
+    const mesh = new THREE.Mesh(geo, mat); mesh.matrixAutoUpdate = false; VENUE.add(mesh);
+  }
+})();
 window.__game = {
   sim: n => { for (let i = 0; i < n; i++) update(0.05); }, go: () => { state = 'play'; $('start').style.display = 'none'; $('banner').style.display = 'none'; },
   tp: teleport, cam: (x, y, z) => { camOverride = [x, y, z]; }, press: k => { edge[k] = true; keys[k] = true; setTimeout(() => keys[k] = false, 60); }, hold: (k, v) => keys[k] = v,
   qca, elapsed: () => elapsed, BOTS, COL, R, robot, S, score, PLATES, CUPS, PIECES, BUFFET, TABLES, zoneOf, countIn, vineFruit, world,
-  state: () => state, setT: v => T = v, door: k => doorAngle(S.blue.doors[k]), mag: () => MAG ? (MAG === S.blue.doors.fridge ? 'fridge' : MAG === S.blue.doors.bread ? 'bread' : 'other') : '', handle: k => handleAt(S.blue.doors[k], new THREE.Vector3()), fouls: () => ({ DQ: Object.assign({}, DQ), penN, penT, caution: $('caution').className + ' ' + $('caution').textContent, prompt: $('prompt').textContent }), BUFFET, REG, startDemo, idle: v => idleAt = performance.now() - v * 1000, plan, findTarget, startAuto
+  state: () => state, setT: v => T = v, rinfo: () => renderer.info.render.calls, door: k => doorAngle(S.blue.doors[k]), mag: () => MAG ? (MAG === S.blue.doors.fridge ? 'fridge' : MAG === S.blue.doors.bread ? 'bread' : 'other') : '', handle: k => handleAt(S.blue.doors[k], new THREE.Vector3()), fouls: () => ({ DQ: Object.assign({}, DQ), penN, penT, caution: $('caution').className + ' ' + $('caution').textContent, prompt: $('prompt').textContent }), BUFFET, REG, startDemo, idle: v => idleAt = performance.now() - v * 1000, plan, findTarget, startAuto
 };
 try { if (sessionStorage.getItem('b2b-auto')) { sessionStorage.removeItem('b2b-auto'); startMatch(); } } catch (e) {}   // "Play a match" from the tutorial
 loop();
