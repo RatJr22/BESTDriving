@@ -865,20 +865,23 @@ const VENUE = new THREE.Group(); scene.add(VENUE);   // the coliseum background 
   inst(props, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.75 }));
   inst(drape, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.95 }));
   inst(ppl, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.8 }));
-  // the big LED screen on its stand at the north end
+  // the big screen on a navy-draped stage at the north end, with draped tables in front
   { const [sx, sz] = P(597, 171);
-    const tex = canvasTex(1024, 512, (x, w, h) => {
+    const tex = canvasTex(1024, 660, (x, w, h) => {   // the event title card
       const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#0b1a3a'); g.addColorStop(1, '#10284f'); x.fillStyle = g; x.fillRect(0, 0, w, h);
-      x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = '800 104px "Barlow Condensed", Arial Narrow, sans-serif'; x.fillText('BEST ROBOTICS 2026', w / 2, 200, w - 60);
-      x.fillStyle = '#fbbf24'; x.font = '800 90px "Barlow Condensed", Arial Narrow, sans-serif'; x.fillText('BYTE TO BITE', w / 2, 320);
-      x.fillStyle = '#93c5fd'; x.font = '700 48px Barlow, Arial, sans-serif'; x.fillText('FAIR PARK COLISEUM · DALLAS', w / 2, 420);
+      x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = '800 104px "Barlow Condensed", Arial Narrow, sans-serif'; x.fillText('BEST ROBOTICS 2026', w / 2, 260, w - 60);
+      x.fillStyle = '#fbbf24'; x.font = '800 90px "Barlow Condensed", Arial Narrow, sans-serif'; x.fillText('BYTE TO BITE', w / 2, 380);
+      x.fillStyle = '#93c5fd'; x.font = '700 48px Barlow, Arial, sans-serif'; x.fillText('FAIR PARK COLISEUM · DALLAS', w / 2, 480);
     });
-    V(BOX, vm(0x15171b, 0.6, 0.3), sx, 190, sz - 8).scale.set(400, 230, 12);
-    V(new THREE.PlaneGeometry(380, 190), new THREE.MeshBasicMaterial({ map: tex }), sx, 190, sz - 1.5);
-    V(BOX, vm(0x111827, 0.9), sx, 37, sz - 8).scale.set(400, 74, 30);
+    V(BOX, vm(0x1e2a5a, 0.95), sx, 20, sz + 40).scale.set(440, 40, 170);   // stage
+    V(BOX, vm(0x111318, 0.6, 0.3), sx, 190, sz - 8).scale.set(330, 220, 12);
+    V(new THREE.PlaneGeometry(310, 200), new THREE.MeshBasicMaterial({ map: tex }), sx, 190, sz - 1.5);
+    const dt = [];
+    for (let i = -2; i <= 2; i++) { dt.push(box(sx + i * 78 - 36, sx + i * 78 + 36, 0, 30, sz + 150, sz + 180, 0x1e2a5a), box(sx + i * 78 - 14, sx + i * 78 + 14, 6, 26, sz + 180.2, sz + 180.6, 0xf3f4f6)); }
+    inst(dt, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.9 }));
   }
   // the hanging FAIR PARK, TX scoreboard
-  { const [, hz] = P(0, 260), HY = 380;
+  { const hz = 200, HY = 400;
     const face = canvasTex(512, 384, (x, w, h) => {
       x.fillStyle = '#efe6d2'; x.fillRect(0, 0, w, 96); x.textAlign = 'center'; x.font = '800 62px Georgia, serif';
       const word = 'FAIR PARK, TX', cols = ['#c2410c', '#1d4ed8', '#15803d', '#b91c1c', '#a16207']; let cx = 52;
@@ -889,8 +892,8 @@ const VENUE = new THREE.Group(); scene.add(VENUE);   // the coliseum background 
       x.fillStyle = '#ef4444'; x.font = '700 48px monospace'; x.fillText('00', 90, 205); x.fillText('1', w / 2, 200); x.fillText('00', w - 90, 205);
     });
     const fm = new THREE.MeshBasicMaterial({ map: face });
-    V(BOX, vm(0x2a1f1a, 0.7), OX, HY, hz).scale.set(150, 112, 150);
-    for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2, pl = V(new THREE.PlaneGeometry(146, 110), fm, OX + Math.sin(a) * 75.5, HY, hz + Math.cos(a) * 75.5); pl.rotation.y = a; }
+    V(BOX, vm(0x2a1f1a, 0.7), OX, HY, hz).scale.set(150, 112, 150); { const ch = V(BOX, vm(0x241a16, 0.7), OX, HY, hz); ch.scale.set(184, 112, 184); ch.rotation.y = Math.PI / 4; }   // chamfered corners
+    for (let k = 0; k < 4; k++) { const a = k * Math.PI / 2, pl = V(new THREE.PlaneGeometry(108, 110), fm, OX + Math.sin(a) * 75.5, HY, hz + Math.cos(a) * 75.5); pl.rotation.y = a; }
     V(BOX, vm(0x2a1f1a, 0.7), OX, HY + 64, hz).scale.set(120, 16, 120);
     for (const [a, b] of [[-40, -40], [40, -40], [-40, 40], [40, 40]]) V(BOX, vm(0x222222, 0.6), OX + a, HY + 140, hz + b).scale.set(1, 150, 1);
   }
@@ -903,6 +906,24 @@ const VENUE = new THREE.Group(); scene.add(VENUE);   // the coliseum background 
     for (let x = MX - 520; x <= MX + 520; x += 260) bal.push(box(x - 70, x + 70, 0, 120, zw - 1, zw + 2, 0x8c8f94));   // roll-up doors
     bal.push(box(MX - 600, MX + 600, 160, EAVE - 30, zw, zw + 4, 0xe3dccb));
     inst(bal, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.85 })); }
+  { const zs = MZ + HZ + 11.5, flagTex = us => canvasTex(us ? 380 : 200, us ? 200 : 330, (x, w, h) => {
+      if (us) { for (let i = 0; i < 13; i++) { x.fillStyle = i % 2 ? '#ffffff' : '#b22234'; x.fillRect(0, i * h / 13, w, h / 13 + 1); } x.fillStyle = '#3c3b6e'; x.fillRect(0, 0, w * 0.4, h * 7 / 13); x.fillStyle = '#fff'; for (let r = 0; r < 9; r++) for (let c = 0; c < (r % 2 ? 5 : 6); c++) x.fillRect(8 + c * 24 + (r % 2) * 12, 6 + r * 11.5, 4, 4); }
+      else { x.fillStyle = '#002868'; x.fillRect(0, 0, w, h / 3); x.fillStyle = '#fff'; x.fillRect(0, h / 3, w / 2, h); x.fillStyle = '#bf0a30'; x.fillRect(w / 2, h / 3, w, h);
+        x.fillStyle = '#fff'; x.beginPath(); for (let i = 0; i < 10; i++) { const r = i % 2 ? 16 : 40, a = -Math.PI / 2 + i * Math.PI / 5; x.lineTo(w / 2 + r * Math.cos(a), h / 6 + r * Math.sin(a)); } x.fill(); } });
+    const fu = V(new THREE.PlaneGeometry(130, 70), new THREE.MeshStandardMaterial({ map: flagTex(1), roughness: 0.9, side: THREE.DoubleSide }), MX + 520, 330, zs); fu.rotation.y = Math.PI;
+    const ft = V(new THREE.PlaneGeometry(56, 92), new THREE.MeshStandardMaterial({ map: flagTex(0), roughness: 0.9, side: THREE.DoubleSide }), MX - 160, 300, zs); ft.rotation.y = Math.PI;
+    const dock = [box(MX - 330, MX + 330, 150, 172, zs - 130, zs, 0x1f4d3a), box(MX - 330, MX + 330, 172, 174, zs - 130, zs, 0x163a2c)];
+    for (const x of [-230, -60, 110]) dock.push(box(MX + x - 70, MX + x + 70, 0, 140, zs - 1, zs, 0xfff7e6));   // open doors, daylight outside
+    inst(dock, new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.7, emissive: 0x000000 }));
+    V(BOX, vm(0xfff7e6, 0.5, 0, 0xfff1cf), MX - 60, 70, zs - 0.3).scale.set(480, 140, 0.4);
+  }
+  { const sp = []; for (const [x, z] of [[OX - 420, -300], [OX + 420, -300], [OX - 420, 300], [OX + 420, 300], [OX - 420, 900], [OX + 420, 900], [OX, -700], [OX, 1100]]) sp.push(box(x - 13, x + 13, 360, 450, z - 13, z + 13, 0x0b0c0e), box(x - 1, x + 1, 450, 600, z - 1, z + 1, 0x222222)); inst(sp, vm(0xffffff, 0.6)); }   // hanging line-array speakers
+  { const dots = canvasTex(256, 256, (x, w, h) => { x.fillStyle = '#f4f4f5'; x.fillRect(0, 0, w, h); x.fillStyle = '#d4d4d8'; for (let r = 0; r < 6; r++) for (let c = 0; c < 6; c++) { x.beginPath(); x.arc(22 + c * 42 + (r % 2) * 21, 22 + r * 42, 12, 0, 7); x.fill(); } });
+    const bm2 = new THREE.MeshStandardMaterial({ map: dots, roughness: 0.9, side: THREE.DoubleSide });
+    for (const [x, z, r] of [[OX - HW + 160, -330, 0.3], [OX - HW + 120, -150, 1.2]]) { const b = V(new THREE.PlaneGeometry(130, 96), bm2, x, 48, z); b.rotation.y = r; }   // step-and-repeat photo backdrops
+    const ban = canvasTex(512, 128, (x, w, h) => { x.fillStyle = '#e5e7eb'; x.fillRect(0, 0, w, h); x.fillStyle = '#2f9b4c'; x.beginPath(); x.arc(64, 64, 44, 0, 7); x.fill(); x.fillStyle = '#fff'; x.font = '800 44px Arial'; x.textAlign = 'center'; x.fillText('BR', 64, 80); x.fillStyle = '#1f2937'; x.font = '800 52px Barlow, Arial, sans-serif'; x.fillText('BEST ROBOTICS', 300, 84); });
+    const bn = V(new THREE.PlaneGeometry(96, 24), new THREE.MeshBasicMaterial({ map: ban }), OX - HW + 3.5, 32, -60); bn.rotation.y = Math.PI / 2;
+  }
   // dark green ceiling on steel trusses, with long rows of LED lights
   const W = HX + 24, RISE = 360, RR = (W * W + RISE * RISE) / (2 * RISE), CY = EAVE + RISE - RR, HA = Math.asin(W / RR), N = 24;
   const roof = [];
@@ -917,7 +938,7 @@ const VENUE = new THREE.Group(); scene.add(VENUE);   // the coliseum background 
   const node = (r, a) => [CY + r * Math.cos(a), r * Math.sin(a)];   // [y, x] on the arch
   for (let k = -5; k <= 5; k++) { const [y, x] = node(BOT, k * HA / 6); truss.push([MX + x, y, MZ, 10, 14, 2 * HZ, 0]); for (let z = -HZ + 40; z < HZ - 20; z += 96) leds.push([MX + x, y - 8, MZ + z, 7, 2, 7, 0]); }   // long trusses, each lined with LEDs
   for (let z = -HZ + 60; z <= HZ - 60; z += 432) for (let i = 0; i < 20; i++) { const a0 = -HA + 2 * HA * i / 20, a1 = a0 + 2 * HA / 20, p = node(BOT, a0), q = node(BOT, a1); truss.push([MX + (p[1] + q[1]) / 2, (p[0] + q[0]) / 2, MZ + z, 4, Math.hypot(q[0] - p[0], q[1] - p[1]) + 1, 4, 0, undefined, 0, -Math.atan2(q[1] - p[1], q[0] - p[0])]); }
-  inst(truss, vm(0x262d28, 0.7, 0.4));
+  inst(truss, vm(0x8d9692, 0.6, 0.5));
   inst(leds, vm(0xffffff, 0.3, 0, 0xfff6e0));
 }
 
