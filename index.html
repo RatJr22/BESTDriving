@@ -2200,7 +2200,7 @@ function applyLabels() {
     : tc ? '<b>Drive: tank style</b>Left on-screen stick runs the left wheel, right stick the right wheel. Push both up to drive straight; opposite directions spin in place.'
     : `<b>Drive: tank style</b><i class="gp">L stick ↕</i>left wheel<br><i class="gp">R stick ↕</i>right wheel<br>Both forward drives straight; opposite directions spin in place. Click either stick (${PF.L.LS}) for slow mode.`;
   const go = kb ? 'Press Enter or click' : tc ? 'Tap' : `Press ${PF.L.START}`;
-  $('startBtn').textContent = go + ' to begin'; $('againBtn').textContent = go + ' to play again';
+  $('startBtn').textContent = kb || tc ? go + ' to begin' : `Press ${PF.L.A} to start`; $('againBtn').textContent = go + ' to play again';   // on a controller the bottom face button (✕ on PlayStation) starts the match
   $('padPause').innerHTML = `Press ${btn('START')} to pause game`;
   if (TUT) renderTut();
   $('pHint').textContent = tc ? '' : inputMode === 'pad' ? `Stick or D-pad to choose · ${PF.L.A} or ${PF.L.X} to select · ${PF.L.B} goes back · ${PF.L.START} resumes` : `${PF.L.START} resumes · ${PF.L.B} goes back`;
